@@ -2,8 +2,11 @@
 
 require 'rails_helper'
 require_relative '../support/taxonomy'
+require_relative '../support/reference_violation'
 
 RSpec.describe Souq::Listing do # rubocop:disable RSpec/SpecFilePathFormat
+  include SouqReferenceViolation
+
   let(:listing) { Fabricate(:souq_listing) }
 
   it 'accepts a local listing with empty attributes and matching account' do
@@ -118,9 +121,9 @@ RSpec.describe Souq::Listing do # rubocop:disable RSpec/SpecFilePathFormat
     listing.update!(location:)
     connection = described_class.connection
     expect { connection.transaction(requires_new: true) { connection.execute("DELETE FROM souq_categories WHERE id = #{listing.category_id}") } }
-      .to raise_error(ActiveRecord::InvalidForeignKey)
+      .to raise_error(ActiveRecord::StatementInvalid) { |error| expect_reference_violation(error, constraint: 'fk_rails_c959b42d44') }
     expect { connection.transaction(requires_new: true) { connection.execute("DELETE FROM souq_locations WHERE id = #{location.id}") } }
-      .to raise_error(ActiveRecord::InvalidForeignKey)
+      .to raise_error(ActiveRecord::StatementInvalid) { |error| expect_reference_violation(error, constraint: 'fk_rails_7d22455ce7') }
     expect(listing.reload).to be_persisted
   end
 end

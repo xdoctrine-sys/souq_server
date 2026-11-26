@@ -2,9 +2,12 @@
 
 require 'rails_helper'
 require_relative '../support/taxonomy'
+require_relative '../support/reference_violation'
 
 # This contract verifies PostgreSQL constraints at an actual commit.
 RSpec.describe 'SOUQ category tree at real commit', if: ENV['SOUQ_COMMIT_PROOF'] == '1', use_transactional_tests: false do # rubocop:disable RSpec/DescribeClass
+  include SouqReferenceViolation
+
   let(:connection) { Souq::Category.connection }
   let(:created_ids) { [] }
   let!(:roles_before) { UserRole.order(:id).pluck(:id, :name) }
@@ -96,7 +99,7 @@ RSpec.describe 'SOUQ category tree at real commit', if: ENV['SOUQ_COMMIT_PROOF']
 
   it 'refuses deleting a parent through direct SQL' do
     expect { connection.transaction { connection.execute("DELETE FROM souq_categories WHERE id = #{root.id}") } }
-      .to raise_error(ActiveRecord::InvalidForeignKey)
+      .to raise_error(ActiveRecord::StatementInvalid) { |error| expect_reference_violation(error, constraint: 'fk_rails_096136b466') }
     expect(root.reload).to be_persisted
   end
 end

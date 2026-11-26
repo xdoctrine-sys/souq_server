@@ -2,8 +2,11 @@
 
 require 'rails_helper'
 require_relative '../support/taxonomy'
+require_relative '../support/reference_violation'
 
 RSpec.describe 'SOUQ location tree at real commit', if: ENV['SOUQ_COMMIT_PROOF'] == '1', use_transactional_tests: false do # rubocop:disable RSpec/DescribeClass
+  include SouqReferenceViolation
+
   let(:connection) { Souq::Location.connection }
   let(:created_ids) { [] }
   let!(:roles_before) { UserRole.order(:id).pluck(:id, :name) }
@@ -88,7 +91,7 @@ RSpec.describe 'SOUQ location tree at real commit', if: ENV['SOUQ_COMMIT_PROOF']
     reject_sql("UPDATE souq_locations SET parent_id = id WHERE id = #{city.id}")
     reject_sql("UPDATE souq_locations SET ancestor_ids = ARRAY[#{city.id}]::bigint[] WHERE id = #{city.id}")
     expect { connection.transaction { connection.execute("DELETE FROM souq_locations WHERE id = #{root.id}") } }
-      .to raise_error(ActiveRecord::InvalidForeignKey)
+      .to raise_error(ActiveRecord::StatementInvalid) { |error| expect_reference_violation(error, constraint: 'fk_rails_2446f95f27') }
     expect(root.reload).to be_persisted
   end
 end
