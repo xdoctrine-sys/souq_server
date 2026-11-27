@@ -5,7 +5,23 @@
 # taxonomy version plus the variant of the request, so a client sending the
 # same If-None-Match gets a 304 without rendering the body again.
 class Souq::Api::V1::TaxonomyBaseController < Api::BaseController
+  around_action :read_in_one_snapshot
+
   private
+
+  # One public response is assembled from two sources read at different times:
+  # the in-memory snapshot (the taxonomy version and the category tree) and
+  # fresh SQL reads (markets, market links, locations). A write committed
+  # between them used to make the version label, the content and the ETag
+  # describe different states. Reading the whole action inside one REPEATABLE
+  # READ transaction makes every SELECT — the version read included — observe
+  # the same database state, so the response always describes a single state
+  # and the ETag matches its content. The version is still read once per
+  # render, so the number of queries per node is unchanged; the cost is one
+  # read-only transaction per public request.
+  def read_in_one_snapshot(&block)
+    ApplicationRecord.transaction(isolation: :repeatable_read, &block)
+  end
 
   def reader
     @reader ||= Souq::Taxonomy::Reader.new(Souq::TaxonomyCache.snapshot)
