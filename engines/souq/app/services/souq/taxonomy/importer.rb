@@ -252,13 +252,7 @@ module Souq
       # can name an option the same document deactivated. Aborting here keeps the previous version
       # untouched instead of leaving `/schema` to answer 503 on every request.
       def validate_effective_schema!
-        catalog = Souq::Schema::Catalog.load
-        rows = Category.order(:id).pluck(:id, :code, :ancestor_ids)
-        categories = Souq::Schema::Resolve.categories_from_rows(rows)
-        issues = rows.flat_map do |_id, code, _ancestor_ids|
-          Souq::Schema::Resolve.for_category(catalog: catalog, categories: categories, category: categories.fetch(code)).issues
-        end
-        raise Souq::Schema::RuleError, issues if issues.any?
+        Souq::Schema::Validate.all!
       end
 
       def write_markets

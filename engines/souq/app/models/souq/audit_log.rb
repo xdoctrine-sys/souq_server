@@ -2,7 +2,7 @@
 
 module Souq
   class AuditLog < ApplicationRecord
-    ACTIONS = %w(create update move reorder activate deactivate import).freeze
+    ACTIONS = %w(create update move reorder activate deactivate import delete moderate).freeze
 
     belongs_to :account, class_name: '::Account', optional: true
 

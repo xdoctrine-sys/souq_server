@@ -111,7 +111,7 @@ module Souq
           SQL
           version ||= Setting.create!(id: 1, taxonomy_version: TaxonomyCache::BOOTSTRAP_VERSION + 1).taxonomy_version
           AuditLog.create!(
-            account: @account, action: outcome[:action], target_type: 'Souq::CategoryAttribute',
+            account: @account, action: outcome[:action], target_type: outcome.fetch(:target_type, 'Souq::CategoryAttribute'),
             target_id: outcome[:rule_id], recorded_changes: { before: outcome[:before], after: outcome[:after] }
           )
           @transaction.after_commit { Current.taxonomy_snapshot = nil }

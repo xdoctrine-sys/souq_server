@@ -18,7 +18,7 @@ module Souq
 
         ApplicationRecord.transaction do |transaction|
           connection.execute("SELECT pg_advisory_xact_lock(hashtext('souq_categories_tree'))")
-          @rows = Category.order(:id).lock.to_a
+          @rows = Category.order(:id).lock('FOR NO KEY UPDATE').to_a
           @account = account
           @transaction = transaction
           yield
@@ -97,17 +97,23 @@ module Souq
         row&.attributes&.slice('parent_id', 'position', 'depth')
       end
 
-      def finish(category, action:, before:, descendants_rewritten: 0)
+      # T7 always supplies the version it read; nil is kept for internal use.
+      def check_lock_version!(category, lock_version)
+        return if lock_version.nil?
+        raise ConflictError, 'stale category' unless Integer(lock_version, exception: false) == category.lock_version
+      end
+
+      def finish(category, action:, before:, descendants_rewritten: 0, after: nil)
         version = connection.select_value(<<~SQL.squish)
           UPDATE souq_settings SET taxonomy_version = taxonomy_version + 1,
             updated_at = CURRENT_TIMESTAMP
           WHERE id = 1 RETURNING taxonomy_version
         SQL
         version ||= Setting.create!(id: 1, taxonomy_version: TaxonomyCache::BOOTSTRAP_VERSION + 1).taxonomy_version
-        category.reload
+        category.reload unless category.destroyed?
         AuditLog.create!(
           account: @account, action: action, target_type: 'Souq::Category', target_id: category.id,
-          recorded_changes: { before: before, after: fields(category), descendants_rewritten: descendants_rewritten }
+          recorded_changes: { before: before, after: after || fields(category), descendants_rewritten: descendants_rewritten }
         )
         @transaction.after_commit { Current.taxonomy_snapshot = nil }
         Result.new(category: category, changed: true, taxonomy_version: version)
