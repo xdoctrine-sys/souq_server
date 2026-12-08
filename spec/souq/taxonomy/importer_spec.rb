@@ -278,7 +278,18 @@ RSpec.describe Souq::Taxonomy::Importer do
     # attribute: exactly the orphaned `override` the design calls an error
     # (section 3.4). The import must abort instead of leaving `/schema` to
     # answer 503 on every later request.
-    moved = taxonomy_document(markets: [], categories: [taxonomy_category('cars', position: 0)])
+    # The document declares the same attribute and rules, so the only change
+    # is the move itself.
+    moved = taxonomy_document(
+      markets: [],
+      categories: [taxonomy_category('vehicles', position: 0), taxonomy_category('cars', position: 1)],
+      attributes: [
+        taxonomy_attribute('import_override_attr', data_type: 'single_option', options: [taxonomy_option('aa')], rules: [
+                             taxonomy_rule('vehicles'),
+                             taxonomy_rule('cars', mode: 'override', config: { 'allowed_option_codes' => ['aa'] }),
+                           ]),
+      ]
+    )
 
     expect { import(moved) }
       .to raise_error(Souq::Schema::RuleError) do |error|

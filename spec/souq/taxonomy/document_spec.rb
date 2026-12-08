@@ -83,11 +83,70 @@ RSpec.describe Souq::Taxonomy::Document do
     expect(details.keys).to contain_exactly('categories[0].code', 'categories[0].name_en')
   end
 
-  it 'refuses a section whose import belongs to another task' do
-    expect { described_class.new(reference_document(attributes: [{ 'code' => 'brand' }])) }
-      .to raise_error(Souq::Taxonomy::UnsupportedSectionError) { |error| expect(error.section).to eq('attributes') }
-    expect { described_class.new(reference_document(locations: [{ 'code' => 'doha' }])) }
-      .to raise_error(Souq::Taxonomy::UnsupportedSectionError) { |error| expect(error.task).to eq('T9') }
+  it 'reads an absent locations or attributes section as an empty list' do
+    raw = reference_document.except('locations', 'attributes')
+    document = described_class.new(raw)
+    expect(document.locations).to eq([])
+    expect(document.attributes).to eq([])
+  end
+
+  it 'accepts a location tree and exposes its codes' do
+    document = described_class.new(reference_document(locations: [
+                                                        taxonomy_location('doha'),
+                                                        taxonomy_location('doha__west_bay', parent_code: 'doha'),
+                                                        taxonomy_location('doha__west_bay__tower', parent_code: 'doha__west_bay', kind: 'area'),
+                                                      ]))
+    expect(document.location_codes).to eq(%w(doha doha__west_bay doha__west_bay__tower))
+  end
+
+  it 'rejects unknown location parents, a misplaced kind and a depth beyond two' do
+    details = invalid(reference_document(locations: [
+                                           taxonomy_location('doha'),
+                                           taxonomy_location('lost', parent_code: 'nowhere'),
+                                           taxonomy_location('a1', parent_code: 'doha'),
+                                           taxonomy_location('a2', parent_code: 'a1', kind: 'area'),
+                                           taxonomy_location('a3', parent_code: 'a2', kind: 'area'),
+                                           taxonomy_location('root_city', kind: 'city'),
+                                           taxonomy_location('child_region', parent_code: 'doha', kind: 'region'),
+                                         ]))
+    expect(details).to include(
+      'locations[lost].parent_code' => ['is unknown in this document'],
+      'locations[a3]' => ['exceeds maximum depth 2'],
+      'locations[root_city].kind' => ['must be region for a root'],
+      'locations[child_region].kind' => ['must be city or area below a root']
+    )
+  end
+
+  it 'rejects malformed attribute definitions, options and rules in one pass' do
+    details = invalid(reference_document(attributes: [
+                                           taxonomy_attribute('color', data_type: 'colour'),
+                                           taxonomy_attribute('notes', data_type: 'text', min_value: 1, options: [taxonomy_option('aa')]),
+                                           taxonomy_attribute('year', data_type: 'integer', min_value: 10, max_value: 1,
+                                                                      rules: [taxonomy_rule('vehicles', mode: 'disable', required: true), taxonomy_rule('vehicles')]),
+                                         ]))
+    expect(details).to include(
+      'attributes[0].data_type' => [a_string_starting_with('must be one of')],
+      'attributes[1].min_value' => ['is only available for numeric types'],
+      'attributes[1].options' => ['are only available for option types'],
+      'attributes[2].max_value' => ['must be at least min_value'],
+      'attributes[2].rules[0]' => [a_string_starting_with('must leave required')],
+      'attributes[2].rules' => ['has duplicate category vehicles']
+    )
+  end
+
+  it 'rejects a rule on an unknown category and a dependent option without a valid parent' do
+    details = invalid(reference_document(attributes: [
+                                           taxonomy_attribute('brand', data_type: 'single_option', options: [taxonomy_option('toyota')]),
+                                           taxonomy_attribute('model', data_type: 'single_option', depends_on: 'brand',
+                                                                       options: [taxonomy_option('camry', parent_code: 'honda'), taxonomy_option('corolla', parent_code: 'toyota')],
+                                                                       rules: [taxonomy_rule('boats')]),
+                                           taxonomy_attribute('trim', data_type: 'single_option', depends_on: 'model'),
+                                         ]))
+    expect(details).to eq(
+      'attributes[model].options[camry].parent_code' => ['must name an option of brand'],
+      'attributes[model].rules[boats].category' => ['is unknown in this document'],
+      'attributes[trim].depends_on' => ['must not depend on another definition']
+    )
   end
 
   it 'reports unparsable JSON as a document problem' do

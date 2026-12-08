@@ -17,7 +17,7 @@ namespace :souq do
       puts report.to_text
     rescue Souq::Taxonomy::InvalidDocumentError => e
       abort "[souq:taxonomy:import] #{path} is invalid:\n#{e.details.map { |key, problems| "  #{key}: #{problems.join('; ')}" }.join("\n")}"
-    rescue Souq::Taxonomy::UnsupportedSectionError, Souq::Taxonomy::ValidationError => e
+    rescue Souq::Taxonomy::ValidationError => e
       abort "[souq:taxonomy:import] #{e.message}"
     end
 

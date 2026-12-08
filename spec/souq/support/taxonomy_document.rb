@@ -50,6 +50,60 @@ module SouqTaxonomyDocumentHelpers
     }.merge(overrides.transform_keys(&:to_s))
   end
 
+  def taxonomy_location(code, parent_code: nil, position: 0, **overrides)
+    {
+      'code' => code,
+      'parent_code' => parent_code,
+      'name_en' => "Name #{code}",
+      'name_ar' => "اسم #{code}",
+      'kind' => parent_code ? 'city' : 'region',
+      'position' => position,
+      'active' => true,
+    }.merge(overrides.transform_keys(&:to_s))
+  end
+
+  def taxonomy_attribute(code, data_type:, position: 0, options: [], rules: [], **overrides)
+    {
+      'code' => code,
+      'name_en' => "Name #{code}",
+      'name_ar' => "اسم #{code}",
+      'data_type' => data_type,
+      'unit' => nil,
+      'min_value' => nil,
+      'max_value' => nil,
+      'max_length' => nil,
+      'depends_on' => nil,
+      'filter_widget' => nil,
+      'searchable' => true,
+      'position' => position,
+      'active' => true,
+      'options' => options,
+      'rules' => rules,
+    }.merge(overrides.transform_keys(&:to_s))
+  end
+
+  def taxonomy_option(code, position: 0, **overrides)
+    {
+      'code' => code,
+      'parent_code' => nil,
+      'name_en' => "Name #{code}",
+      'name_ar' => "اسم #{code}",
+      'position' => position,
+      'active' => true,
+    }.merge(overrides.transform_keys(&:to_s))
+  end
+
+  def taxonomy_rule(category, mode: 'enable', **overrides)
+    {
+      'category' => category,
+      'mode' => mode,
+      'required' => nil,
+      'position' => nil,
+      'config' => {},
+      'condition' => nil,
+    }.merge(overrides.transform_keys(&:to_s))
+  end
+
   # The three-level reference tree shared by most examples.
   def reference_document(**overrides)
     taxonomy_document(
