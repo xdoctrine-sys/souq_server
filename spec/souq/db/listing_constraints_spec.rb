@@ -34,7 +34,10 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
 
   it 'has the exact expected indexes, sorting and price predicate' do
     indexes = connection.indexes('souq_listings').index_by(&:name)
-    expect(indexes.keys).to match_array(%w(index_souq_listings_on_status_id index_souq_listings_category_recent index_souq_listings_category_price index_souq_listings_account_recent index_souq_listings_on_location_id index_souq_listings_on_attribute_values))
+    expect(indexes.keys).to match_array(%w(
+                                          index_souq_listings_on_status_id index_souq_listings_category_recent index_souq_listings_category_price index_souq_listings_account_recent
+                                          index_souq_listings_on_location_id index_souq_listings_on_attribute_values index_souq_listings_recent index_souq_listings_price
+                                        ))
     expect(indexes.fetch('index_souq_listings_on_status_id').columns).to eq(['status_id'])
     expect(indexes.fetch('index_souq_listings_on_status_id').unique).to be(true)
     recent = indexes.fetch('index_souq_listings_category_recent')
@@ -47,6 +50,16 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
     expect(account.columns).to eq(%w(account_id published_at))
     expect(account.orders).to eq('published_at' => :desc)
     expect(indexes.fetch('index_souq_listings_on_location_id').columns).to eq(['location_id'])
+  end
+
+  it 'has the sort-key indexes of the search (T12)' do
+    indexes = connection.indexes('souq_listings').index_by(&:name)
+    search_recent = indexes.fetch('index_souq_listings_recent')
+    expect(search_recent.columns).to eq(%w(published_at status_id))
+    expect(search_recent.orders).to eq(:desc)
+    search_price = indexes.fetch('index_souq_listings_price')
+    expect(search_price.columns).to eq(%w(price_minor status_id))
+    expect(search_price.where).to eq('(price_minor IS NOT NULL)')
   end
 
   it 'has a GIN attribute index with jsonb_path_ops' do

@@ -11,10 +11,12 @@ Souq::Engine.routes.draw do
   get '/api/v1/souq/categories/:code', to: 'api/v1/categories#show'
   get '/api/v1/souq/locations', to: 'api/v1/locations#index'
 
+  get '/api/v1/souq/listings', to: 'api/v1/listings#index'
   post '/api/v1/souq/listings', to: 'api/v1/listings#create'
   get '/api/v1/souq/listings/:id', to: 'api/v1/listings#show'
   put '/api/v1/souq/listings/:id', to: 'api/v1/listings#update'
   post '/api/v1/souq/listings/:id/state', to: 'api/v1/listings#state'
+  get '/api/v1/souq/accounts/:account_id/listings', to: 'api/v1/account_listings#index'
 
   # Admin pages (design section 6.5), inside Mastodon's admin layout.
   get '/admin/souq', to: redirect('/admin/souq/categories')
