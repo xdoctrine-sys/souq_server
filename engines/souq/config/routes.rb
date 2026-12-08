@@ -21,7 +21,9 @@ Souq::Engine.routes.draw do
   get '/admin/souq/categories', to: 'admin/pages#categories', as: :souq_admin_categories
   get '/admin/souq/attributes', to: 'admin/pages#attributes', as: :souq_admin_attributes
   get '/admin/souq/markets', to: 'admin/pages#markets', as: :souq_admin_markets
-  get '/admin/souq/assets/*file', to: 'admin/assets#show', format: false
+  get '/admin/souq/assets/sortable.min.js', to: 'admin/assets#sortable', format: false
+  get '/admin/souq/assets/admin.js', to: 'admin/assets#script', format: false
+  get '/admin/souq/assets/admin.css', to: 'admin/assets#stylesheet', format: false
 
   # Admin API (design section 6.4), behind `manage_taxonomies`.
   scope '/api/v1/souq/admin', module: 'api/v1/admin', as: 'souq_admin_api' do
