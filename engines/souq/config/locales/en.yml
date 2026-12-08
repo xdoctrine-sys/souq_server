@@ -1,6 +1,7 @@
 en:
   souq:
     admin:
+      menu: SOUQ
       pages:
         categories: SOUQ categories
         attributes: SOUQ attributes

@@ -25,7 +25,7 @@ streaming/Dockerfile
 - The new initializer invokes the reload-safe extension entry point.
 - The schema is generated only, never manually edited.
 - Routes: at most one optional mount line; unused in T0 (engine mounts itself).
-- Navigation: at most one optional menu line, subject to product approval; unused in T0.
+- Navigation: at most one optional menu line, subject to product approval; used since T8 (Q9 approved by ben, 2026-12-08): the SOUQ entry under Moderation.
 - The last three entries cover existing Railway commits, not permission to change deployment in T0.
 
 Run `engines/souq/bin/souq-check-touchpoints` from any directory in the repository.

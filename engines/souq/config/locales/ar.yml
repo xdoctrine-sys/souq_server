@@ -1,6 +1,7 @@
 ar:
   souq:
     admin:
+      menu: سوق
       pages:
         categories: أقسام سوق
         attributes: خصائص سوق

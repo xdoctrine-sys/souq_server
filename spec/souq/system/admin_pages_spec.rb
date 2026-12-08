@@ -17,6 +17,9 @@ RSpec.describe 'SOUQ admin pages', :js, type: :request do
       expect(response).to have_http_status(200)
       expect(response.body).to include('id="souq-admin"', "data-page=\"#{page}\"", '/admin/souq/assets/admin.js')
     end
+
+    # The menu line (Q9, approved by ben) shows to taxonomy managers.
+    expect(Nokogiri::HTML(response.body).css('nav a[href="/admin/souq/categories"]').text).to include('SOUQ')
   end
 
   it 'lays the page out right to left in Arabic' do
