@@ -44,7 +44,7 @@ RSpec.describe 'SOUQ admin pages', type: :request do
     get '/admin/souq/assets/sortable.min.js'
     expect(response).to have_http_status(200)
     expect(response.media_type).to eq('text/javascript')
-    expect(response.body).to include('/*! Sortable 1.15.7 - MIT')
+    expect(response.body).to start_with('/*! Sortable 1.15.7 - MIT')
 
     get '/admin/souq/assets/admin.css'
     expect(response.media_type).to eq('text/css')
