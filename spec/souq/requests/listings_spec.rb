@@ -121,6 +121,38 @@ RSpec.describe 'SOUQ listings API', type: :request do
       expect(Status.sole.tags.map(&:name)).to contain_exactly('cars')
     end
 
+    it 'inherits the hashtag of the closest ancestor when the category has none' do
+      Fabricate(:souq_category, code: 'toyota', name_en: 'Toyota', name_ar: 'تويوتا', parent: cars)
+      Souq::TaxonomyCache.reset!
+
+      create_listing(listing: listing_payload.merge(category: 'toyota'), status: status_payload.merge(status: 'Toyota for sale'))
+
+      expect(response).to have_http_status(200)
+      expect(Status.sole.text).to eq('Toyota for sale #cars')
+      expect(Status.sole.tags.map(&:name)).to contain_exactly('cars')
+    end
+
+    it 'prefers the hashtag of the category itself over the one of its ancestors' do
+      Fabricate(:souq_category, code: 'classic_cars', hashtag: 'classiccars', name_en: 'Classic cars', name_ar: 'سيارات كلاسيكية', parent: cars)
+      Souq::TaxonomyCache.reset!
+
+      create_listing(listing: listing_payload.merge(category: 'classic_cars'), status: status_payload.merge(status: 'Old Mustang'))
+
+      expect(Status.sole.text).to eq('Old Mustang #classiccars')
+    end
+
+    it 'adds no hashtag when neither the category nor its ancestors have one' do
+      boats = Fabricate(:souq_category, code: 'boats', name_en: 'Boats', name_ar: 'قوارب')
+      Fabricate(:souq_category, code: 'jet_skis', name_en: 'Jet skis', name_ar: 'دراجات مائية', parent: boats)
+      Souq::TaxonomyCache.reset!
+
+      create_listing(listing: listing_payload.merge(category: 'jet_skis'), status: status_payload.merge(status: 'Jet ski for sale'))
+
+      expect(response).to have_http_status(200)
+      expect(Status.sole.text).to eq('Jet ski for sale')
+      expect(Status.sole.tags).to be_empty
+    end
+
     it 'accepts a known active location' do
       location = Fabricate(:souq_location, code: 'doha', name_en: 'Doha', name_ar: 'الدوحة')
 
@@ -332,7 +364,7 @@ RSpec.describe 'SOUQ listings API', type: :request do
 
       expect(response).to have_http_status(200)
       expect(status.reload.edited_at).to be_present
-      expect(status.edits.ordered.pluck(:text)).to eq([original_text, 'Updated listing text'])
+      expect(status.edits.ordered.pluck(:text)).to eq([original_text, 'Updated listing text #cars'])
       expect(DistributionWorker).to have_received(:perform_async).once.with(status.id, { 'update' => true })
       expect(redis).to have_received(:publish).with('timeline:public', anything) do |_channel, message|
         expect(JSON.parse(message).fetch('event')).to eq('status.update')
@@ -351,6 +383,32 @@ RSpec.describe 'SOUQ listings API', type: :request do
       expect(response).to have_http_status(200)
       expect(distribution_job_arguments).to eq([[listing.status_id, { 'update' => true }]])
       expect { run_enqueued_distribution }.to enqueue_sidekiq_job(LocalNotificationWorker).with(reblogger.id, listing.status_id, 'Status', 'update')
+    end
+
+    it 'keeps the category hashtag when the new text leaves it out' do
+      create_listing(status: status_payload.merge(status: 'Toyota for sale'))
+      listing = Souq::Listing.sole
+
+      put "/api/v1/souq/listings/#{listing.id}",
+          params: { status: { status: 'Toyota for sale, price lowered' }, listing: listing_payload.merge(price: '140000.00') },
+          headers: headers
+
+      expect(response).to have_http_status(200)
+      expect(listing.status.reload.text).to eq('Toyota for sale, price lowered #cars')
+      expect(listing.status.tags.map(&:name)).to contain_exactly('cars')
+    end
+
+    it 'does not edit the status when the new text only drops the hashtag' do
+      create_listing(status: status_payload.merge(status: 'Toyota for sale'))
+      listing = Souq::Listing.sole
+
+      put "/api/v1/souq/listings/#{listing.id}",
+          params: { status: { status: 'Toyota for sale' }, listing: listing_payload },
+          headers: headers
+
+      expect(response).to have_http_status(200)
+      expect(listing.status.reload.text).to eq('Toyota for sale #cars')
+      expect(listing.status.edited_at).to be_nil
     end
 
     it 'refuses to change the category' do

@@ -45,6 +45,7 @@ module Souq
       def call
         input = Input.new(@listing_params, category_required: false).validate!
         reject_category_change!(input)
+        StatusText.ensure_fits!(@status.account, new_text, @status.spoiler_text) if text_changed?
 
         if status_half_changes?
           Souq::Current.listing_update = {
@@ -89,8 +90,7 @@ module Souq
       end
 
       def text_changed?
-        text = @status_params[:text]
-        text.present? && text.to_s != @status.text
+        @status_params[:text].present? && new_text != @status.text
       end
 
       # The status half is routed through UpdateStatusService when the request
@@ -102,9 +102,16 @@ module Souq
         text_changed? || @status_params.key?(:media_ids)
       end
 
+      # A new text keeps the category hashtag (policy T3-02, option B): the
+      # tags are rebuilt from the text, so an edit that leaves the hashtag out
+      # would otherwise drop the listing from its hashtag timeline.
+      def new_text
+        @new_text ||= StatusText.with_hashtag(@status_params[:text].to_s, @listing.category)
+      end
+
       def status_update_options
         options = {}
-        options[:text] = @status_params[:text] if text_changed?
+        options[:text] = new_text if text_changed?
         options[:media_ids] = @status_params[:media_ids] if @status_params.key?(:media_ids)
         options[:media_attributes] = media_attributes if @status_params.key?(:media_attributes)
         options

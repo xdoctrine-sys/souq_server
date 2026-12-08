@@ -51,8 +51,8 @@ module Souq
         input = Input.new(@listing_params).validate!
         @status_params[:visibility] = resolve_visibility!
 
-        @status_params[:text] = append_hashtag(@status_params[:text].to_s, input.category)
-        ensure_text_fits!(@status_params[:text])
+        @status_params[:text] = StatusText.with_hashtag(@status_params[:text].to_s, input.category)
+        StatusText.ensure_fits!(@account, @status_params[:text], @status_params[:spoiler_text])
 
         Souq::Current.listing_draft = input.normalized
 
@@ -73,30 +73,6 @@ module Souq
         raise ValidationError, details unless details.empty?
 
         visibility
-      end
-
-      # Adds the category hashtag once, case-insensitively, so the status is
-      # discoverable on any server. ProcessHashtagsService rebuilds tags from the
-      # text, so an invisible tag would be dropped (design section 5.2, point 3).
-      def append_hashtag(text, category)
-        hashtag = category.hashtag
-        return text if hashtag.blank? || hashtag_in?(text, hashtag)
-
-        text.rstrip.empty? ? "##{hashtag}" : "#{text.rstrip} ##{hashtag}"
-      end
-
-      def hashtag_in?(text, hashtag)
-        Extractor.extract_hashtags_with_indices(text).any? { |entity| entity[:hashtag].casecmp?(hashtag) }
-      end
-
-      # Checks the limit with the server's own validator so URLs and mentions get
-      # the same concessions as a normal post.
-      def ensure_text_fits!(text)
-        probe = @account.statuses.new(text: text, spoiler_text: @status_params[:spoiler_text].to_s)
-        StatusLengthValidator.new({}).validate(probe)
-        return if probe.errors[:text].empty?
-
-        raise ValidationError, { 'status.status' => ["is too long (maximum is #{StatusLengthValidator::MAX_CHARS} characters)"] }
       end
 
       # Same options as Api::V1::StatusesController#create, minus the ones SOUQ
