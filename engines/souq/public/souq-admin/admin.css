@@ -1,0 +1,186 @@
+/* SOUQ admin pages (design 6.5). Logical properties only, so the same rules
+ * lay the tree out from the right when the interface is in Arabic. */
+
+.souq-admin-tabs {
+  display: flex;
+  gap: 12px;
+  margin-block-end: 16px;
+  flex-wrap: wrap;
+}
+
+.souq-admin-tabs a {
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.souq-admin-tabs a.selected {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.souq-admin-notice {
+  min-height: 1.5em;
+  margin-block: 8px;
+}
+
+.souq-admin-notice--success {
+  color: #1a7f37;
+}
+
+.souq-admin-notice--warning {
+  color: #9a6700;
+  font-weight: 600;
+}
+
+.souq-admin-notice--error {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+.souq-hint {
+  opacity: 0.8;
+  font-size: 0.9em;
+}
+
+.souq-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+
+.souq-armed {
+  outline: 2px solid #cf222e;
+}
+
+.souq-columns {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.souq-columns > .souq-tree-wrapper,
+.souq-columns > .souq-list {
+  flex: 1 1 320px;
+  min-width: 280px;
+}
+
+.souq-columns > .souq-panel {
+  flex: 1 1 420px;
+  min-width: 320px;
+}
+
+.souq-tree {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: 20px;
+  min-height: 6px;
+}
+
+.souq-tree-wrapper > .souq-tree {
+  padding-inline-start: 0;
+}
+
+.souq-node {
+  margin-block: 2px;
+}
+
+.souq-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 2px;
+}
+
+.souq-row--inactive {
+  opacity: 0.55;
+}
+
+.souq-handle {
+  cursor: grab;
+  user-select: none;
+  padding-inline: 4px;
+}
+
+.souq-label {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+  padding: 0;
+  font: inherit;
+}
+
+.souq-label code,
+.souq-flat code,
+.souq-schema code {
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+.souq-badge {
+  font-size: 0.75em;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  padding-inline: 4px;
+}
+
+.souq-badge--muted {
+  opacity: 0.7;
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+}
+
+.souq-flat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.souq-flat li {
+  padding-block: 3px;
+}
+
+.souq-form .souq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-end: 10px;
+  flex: 1 1 200px;
+}
+
+.souq-form .souq-field--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.souq-form input:not([type='checkbox']),
+.souq-form select,
+.souq-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.souq-pair {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.souq-rules-table input,
+.souq-rules-table select,
+.souq-options input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.souq-schema {
+  padding-inline-start: 20px;
+}

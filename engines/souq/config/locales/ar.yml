@@ -1,0 +1,75 @@
+ar:
+  souq:
+    admin:
+      menu: سوق
+      pages:
+        categories: أقسام سوق
+        attributes: خصائص سوق
+        markets: أسواق سوق
+      js:
+        loading: جارٍ التحميل…
+        reload: إعادة التحميل
+        save: حفظ
+        cancel: إلغاء
+        create: إنشاء
+        delete: حذف
+        confirm_delete: تأكيد الحذف
+        edit: تعديل
+        add_child: إضافة قسم فرعي
+        add_root: إضافة قسم رئيسي
+        add: إضافة
+        saved: تم الحفظ.
+        conflict: قام شخص آخر بتعديل هذه البيانات في الأثناء. تم عرض أحدث نسخة؛ يرجى مراجعتها والمحاولة مرة أخرى.
+        error: 'تم رفض التعديل:'
+        network_error: تعذر الوصول إلى الخادم. لم يتم تغيير أي شيء.
+        drag_hint: اسحب القسم من المقبض لنقله. نقل القسم يعيد ترقيم الأقسام المجاورة له.
+        inactive: غير نشط
+        not_listable: لا يقبل إعلانات
+        code: الرمز
+        name_en: الاسم (بالإنجليزية)
+        name_ar: الاسم (بالعربية)
+        description_en: الوصف (بالإنجليزية)
+        description_ar: الوصف (بالعربية)
+        hashtag: الوسم (بالإنجليزية)
+        hashtag_ar: الوسم (بالعربية)
+        icon: الأيقونة
+        color: اللون
+        cover_url: رابط صورة الغلاف
+        position: الترتيب
+        active: نشط
+        listable: يقبل الإعلانات
+        parent: القسم الأب
+        new_category: قسم جديد
+        edit_category: تعديل القسم
+        rules: قواعد الخصائص
+        rules_hint: تنطبق القواعد على هذا القسم وعلى كل أقسامه الفرعية. يغيّر القسم الفرعي قاعدة موروثة باستخدام «override».
+        definition: الخاصية
+        mode: النمط
+        required: إلزامي
+        inherited: موروث
+        config: الإعدادات (JSON)
+        condition: الشرط (JSON)
+        effective_schema: حقول نموذج هذا القسم
+        add_rule: إضافة قاعدة
+        remove: إزالة
+        save_rules: حفظ القواعد
+        invalid_json: يجب أن يحتوي هذا الحقل على JSON صالح.
+        data_type: النوع
+        unit: الوحدة
+        min_value: الحد الأدنى
+        max_value: الحد الأقصى
+        max_length: الطول الأقصى
+        depends_on: يعتمد على
+        filter_widget: أداة التصفية
+        searchable: قابل للبحث
+        options: الخيارات
+        parent_code: الخيار الأب
+        new_attribute: خاصية جديدة
+        edit_attribute: تعديل الخاصية
+        new_option: خيار جديد
+        new_market: سوق جديد
+        edit_market: تعديل السوق
+        market_categories: أقسام هذا السوق (رمز واحد في كل سطر، بالترتيب)
+        'yes': نعم
+        'no': لا
+        none: '—'
