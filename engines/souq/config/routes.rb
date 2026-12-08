@@ -15,4 +15,32 @@ Souq::Engine.routes.draw do
   get '/api/v1/souq/listings/:id', to: 'api/v1/listings#show'
   put '/api/v1/souq/listings/:id', to: 'api/v1/listings#update'
   post '/api/v1/souq/listings/:id/state', to: 'api/v1/listings#state'
+
+  # Admin API (design section 6.4), behind `manage_taxonomies`.
+  scope '/api/v1/souq/admin', module: 'api/v1/admin', as: 'souq_admin_api' do
+    get 'categories', to: 'categories#index'
+    post 'categories', to: 'categories#create'
+    post 'categories/reorder', to: 'categories#reorder'
+    patch 'categories/:id', to: 'categories#update'
+    delete 'categories/:id', to: 'categories#destroy'
+    post 'categories/:id/move', to: 'categories#move'
+    get 'categories/:id/attributes', to: 'categories#rules'
+    put 'categories/:id/attributes', to: 'categories#update_rules'
+
+    get 'attribute_definitions', to: 'attribute_definitions#index'
+    post 'attribute_definitions', to: 'attribute_definitions#create'
+    patch 'attribute_definitions/:id', to: 'attribute_definitions#update'
+    post 'attribute_definitions/:attribute_definition_id/options', to: 'attribute_options#create'
+    patch 'attribute_definitions/:attribute_definition_id/options/:id', to: 'attribute_options#update'
+
+    get 'markets', to: 'markets#index'
+    post 'markets', to: 'markets#create'
+    patch 'markets/:id', to: 'markets#update'
+    put 'markets/:id/categories', to: 'markets#categories'
+
+    get 'taxonomy/export', to: 'taxonomy#export'
+    post 'taxonomy/import', to: 'taxonomy#import'
+
+    patch 'listings/:id', to: 'listings#update'
+  end
 end
