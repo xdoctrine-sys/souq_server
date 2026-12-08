@@ -2,8 +2,11 @@
 
 require 'rails_helper'
 require_relative 'support/attributes'
+require_relative 'support/reference_violation'
 
 RSpec.describe Souq::AttributeDefinition do
+  include SouqReferenceViolation
+
   let(:connection) { ActiveRecord::Base.connection }
   let(:definition) { Fabricate(:souq_attribute_definition) }
   let(:option) { Fabricate(:souq_attribute_option, definition:) }
@@ -17,6 +20,20 @@ RSpec.describe Souq::AttributeDefinition do
     expect do
       connection.transaction(requires_new: true) { execute_bound(sql, *values) }
     end.to raise_error(error)
+  end
+
+  # Asserts the statement is rejected by the given foreign key, whichever SQLSTATE
+  # (23503 on PostgreSQL 16, 23001 on PostgreSQL 18) or ActiveRecord class the
+  # server version produces.
+  def expect_reference_rejected(sql, *values, constraint:)
+    error = nil
+    begin
+      connection.transaction(requires_new: true) { execute_bound(sql, *values) }
+    rescue ActiveRecord::StatementInvalid => e
+      error = e
+    end
+    expect(error).to be_a(ActiveRecord::StatementInvalid), "expected #{sql.inspect} to be rejected, but it succeeded"
+    expect_reference_violation(error, constraint:)
   end
 
   it 'rejects malformed definition codes in direct SQL' do
@@ -86,13 +103,13 @@ RSpec.describe Souq::AttributeDefinition do
 
   it 'restricts deleting a definition used by a category rule' do
     rule
-    expect_rejected('DELETE FROM souq_attribute_definitions WHERE id = ?', definition.id, error: ActiveRecord::InvalidForeignKey)
+    expect_reference_rejected('DELETE FROM souq_attribute_definitions WHERE id = ?', definition.id, constraint: 'fk_rails_697330c373')
     expect(rule.reload).to be_persisted
   end
 
   it 'restricts deleting a definition used by a dependent definition' do
     child = Fabricate(:souq_attribute_definition, depends_on: definition)
-    expect_rejected('DELETE FROM souq_attribute_definitions WHERE id = ?', definition.id, error: ActiveRecord::InvalidForeignKey)
+    expect_reference_rejected('DELETE FROM souq_attribute_definitions WHERE id = ?', definition.id, constraint: 'fk_rails_876cd0ac7f')
     expect(child.reload.depends_on_id).to eq(definition.id)
   end
 
@@ -111,16 +128,16 @@ RSpec.describe Souq::AttributeDefinition do
   it 'restricts deleting a parent option with dependent children' do
     child_definition = Fabricate(:souq_attribute_definition, depends_on: definition)
     child = Fabricate(:souq_attribute_option, definition: child_definition, parent_option: option)
-    expect_rejected('DELETE FROM souq_attribute_options WHERE id = ?', option.id, error: ActiveRecord::InvalidForeignKey)
+    expect_reference_rejected('DELETE FROM souq_attribute_options WHERE id = ?', option.id, constraint: 'fk_rails_231c9457fe')
     expect(child.reload.parent_option_id).to eq(option.id)
   end
 
   it 'enforces every foreign key in direct SQL' do
-    expect_rejected('UPDATE souq_attribute_definitions SET depends_on_id = -1 WHERE id = ?', definition.id, error: ActiveRecord::InvalidForeignKey)
-    expect_rejected('UPDATE souq_attribute_options SET definition_id = -1 WHERE id = ?', option.id, error: ActiveRecord::InvalidForeignKey)
-    expect_rejected('UPDATE souq_attribute_options SET parent_option_id = -1 WHERE id = ?', option.id, error: ActiveRecord::InvalidForeignKey)
-    expect_rejected('UPDATE souq_category_attributes SET category_id = -1 WHERE id = ?', rule.id, error: ActiveRecord::InvalidForeignKey)
-    expect_rejected('UPDATE souq_category_attributes SET definition_id = -1 WHERE id = ?', rule.id, error: ActiveRecord::InvalidForeignKey)
+    expect_reference_rejected('UPDATE souq_attribute_definitions SET depends_on_id = -1 WHERE id = ?', definition.id, constraint: 'fk_rails_876cd0ac7f')
+    expect_reference_rejected('UPDATE souq_attribute_options SET definition_id = -1 WHERE id = ?', option.id, constraint: 'fk_rails_22de758ae0')
+    expect_reference_rejected('UPDATE souq_attribute_options SET parent_option_id = -1 WHERE id = ?', option.id, constraint: 'fk_rails_231c9457fe')
+    expect_reference_rejected('UPDATE souq_category_attributes SET category_id = -1 WHERE id = ?', rule.id, constraint: 'fk_rails_6fe6eac9e2')
+    expect_reference_rejected('UPDATE souq_category_attributes SET definition_id = -1 WHERE id = ?', rule.id, constraint: 'fk_rails_697330c373')
   end
 
   it 'indexes each foreign key and the requested ordering pairs' do

@@ -184,12 +184,17 @@ module Souq
         end
       end
 
+      # Each entry carries the label, the breadcrumb (`path`), the tree position
+      # and the two visibility flags. `active` and `listable` are kept apart
+      # because the public read API (T4) must expose "visible for everyone"
+      # (active) separately from "a listing can be created here" (listable,
+      # design section 3.3), and both are filtered at render time, never here.
       def load_categories
-        rows = Souq::Category.order(:position, :id).pluck(:id, :code, :name_en, :name_ar, :ancestor_ids, :parent_id, :position, :depth, :active)
+        rows = Souq::Category.order(:position, :id).pluck(:id, :code, :name_en, :name_ar, :ancestor_ids, :parent_id, :position, :depth, :active, :listable)
         codes = rows.to_h { |row| [row[0], row[1]] }
-        categories = rows.to_h do |id, code, name_en, name_ar, ancestor_ids, parent_id, position, depth, active|
+        categories = rows.to_h do |id, code, name_en, name_ar, ancestor_ids, parent_id, position, depth, active, listable|
           path = ancestor_ids.map { |ancestor_id| codes.fetch(ancestor_id) } + [code]
-          [code, { id: id, code: code, name_en: name_en, name_ar: name_ar, path: path, ancestor_ids: ancestor_ids, parent_id: parent_id, position: position, depth: depth, active: active }]
+          [code, { id: id, code: code, name_en: name_en, name_ar: name_ar, path: path, ancestor_ids: ancestor_ids, parent_id: parent_id, position: position, depth: depth, active: active, listable: listable }]
         end
         by_id = categories.values.index_by { |entry| entry[:id] }
         children = categories.values.group_by { |entry| entry[:parent_id] }
