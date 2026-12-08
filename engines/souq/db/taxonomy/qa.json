@@ -15140,6 +15140,1713 @@
       "listable": true
     }
   ],
-  "attributes": [],
-  "locations": []
+  "attributes": [
+    {
+      "code": "year",
+      "name_en": "Year",
+      "name_ar": "سنة الصنع",
+      "data_type": "integer",
+      "unit": null,
+      "min_value": 1960,
+      "max_value": 2027,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 10,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__car_rentals",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__motorcycles",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__heavy_equipment",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "model",
+      "name_en": "Model",
+      "name_ar": "الموديل",
+      "data_type": "text",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": 60,
+      "depends_on": null,
+      "filter_widget": "none",
+      "searchable": true,
+      "position": 20,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "mileage_km",
+      "name_en": "Mileage",
+      "name_ar": "المسافة المقطوعة",
+      "data_type": "integer",
+      "unit": "km",
+      "min_value": 0,
+      "max_value": 1000000,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 30,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__motorcycles",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "engine_cc",
+      "name_en": "Engine capacity",
+      "name_ar": "سعة المحرك",
+      "data_type": "integer",
+      "unit": "cc",
+      "min_value": 50,
+      "max_value": 3000,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 35,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "vehicles__motorcycles",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "transmission",
+      "name_en": "Transmission",
+      "name_ar": "ناقل الحركة",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 40,
+      "active": true,
+      "options": [
+        {
+          "code": "automatic",
+          "parent_code": null,
+          "name_en": "Automatic",
+          "name_ar": "أوتوماتيك",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "manual",
+          "parent_code": null,
+          "name_en": "Manual",
+          "name_ar": "يدوي",
+          "position": 1,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__car_rentals",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "fuel",
+      "name_en": "Fuel",
+      "name_ar": "الوقود",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 50,
+      "active": true,
+      "options": [
+        {
+          "code": "petrol",
+          "parent_code": null,
+          "name_en": "Petrol",
+          "name_ar": "بنزين",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "diesel",
+          "parent_code": null,
+          "name_en": "Diesel",
+          "name_ar": "ديزل",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "hybrid",
+          "parent_code": null,
+          "name_en": "Hybrid",
+          "name_ar": "هجين",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "electric",
+          "parent_code": null,
+          "name_en": "Electric",
+          "name_ar": "كهربائي",
+          "position": 3,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "body_type",
+      "name_en": "Body type",
+      "name_ar": "نوع الهيكل",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 60,
+      "active": true,
+      "options": [
+        {
+          "code": "sedan",
+          "parent_code": null,
+          "name_en": "Sedan",
+          "name_ar": "سيدان",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "suv",
+          "parent_code": null,
+          "name_en": "SUV",
+          "name_ar": "دفع رباعي",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "pickup",
+          "parent_code": null,
+          "name_en": "Pickup",
+          "name_ar": "بيك أب",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "hatchback",
+          "parent_code": null,
+          "name_en": "Hatchback",
+          "name_ar": "هاتشباك",
+          "position": 3,
+          "active": true
+        },
+        {
+          "code": "coupe",
+          "parent_code": null,
+          "name_en": "Coupe",
+          "name_ar": "كوبيه",
+          "position": 4,
+          "active": true
+        },
+        {
+          "code": "convertible",
+          "parent_code": null,
+          "name_en": "Convertible",
+          "name_ar": "مكشوفة",
+          "position": 5,
+          "active": true
+        },
+        {
+          "code": "van",
+          "parent_code": null,
+          "name_en": "Van",
+          "name_ar": "فان",
+          "position": 6,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__car_rentals",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "cylinders",
+      "name_en": "Cylinders",
+      "name_ar": "عدد السلندرات",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 70,
+      "active": true,
+      "options": [
+        {
+          "code": "cyl_3",
+          "parent_code": null,
+          "name_en": "3",
+          "name_ar": "3",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "cyl_4",
+          "parent_code": null,
+          "name_en": "4",
+          "name_ar": "4",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "cyl_6",
+          "parent_code": null,
+          "name_en": "6",
+          "name_ar": "6",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "cyl_8",
+          "parent_code": null,
+          "name_en": "8",
+          "name_ar": "8",
+          "position": 3,
+          "active": true
+        },
+        {
+          "code": "cyl_10",
+          "parent_code": null,
+          "name_en": "10",
+          "name_ar": "10",
+          "position": 4,
+          "active": true
+        },
+        {
+          "code": "cyl_12",
+          "parent_code": null,
+          "name_en": "12",
+          "name_ar": "12",
+          "position": 5,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "color",
+      "name_en": "Color",
+      "name_ar": "اللون",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 80,
+      "active": true,
+      "options": [
+        {
+          "code": "white",
+          "parent_code": null,
+          "name_en": "White",
+          "name_ar": "أبيض",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "black",
+          "parent_code": null,
+          "name_en": "Black",
+          "name_ar": "أسود",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "silver",
+          "parent_code": null,
+          "name_en": "Silver",
+          "name_ar": "فضي",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "grey",
+          "parent_code": null,
+          "name_en": "Grey",
+          "name_ar": "رمادي",
+          "position": 3,
+          "active": true
+        },
+        {
+          "code": "red",
+          "parent_code": null,
+          "name_en": "Red",
+          "name_ar": "أحمر",
+          "position": 4,
+          "active": true
+        },
+        {
+          "code": "blue",
+          "parent_code": null,
+          "name_en": "Blue",
+          "name_ar": "أزرق",
+          "position": 5,
+          "active": true
+        },
+        {
+          "code": "beige",
+          "parent_code": null,
+          "name_en": "Beige",
+          "name_ar": "بيج",
+          "position": 6,
+          "active": true
+        },
+        {
+          "code": "brown",
+          "parent_code": null,
+          "name_en": "Brown",
+          "name_ar": "بني",
+          "position": 7,
+          "active": true
+        },
+        {
+          "code": "gold",
+          "parent_code": null,
+          "name_en": "Gold",
+          "name_ar": "ذهبي",
+          "position": 8,
+          "active": true
+        },
+        {
+          "code": "green",
+          "parent_code": null,
+          "name_en": "Green",
+          "name_ar": "أخضر",
+          "position": 9,
+          "active": true
+        },
+        {
+          "code": "other",
+          "parent_code": null,
+          "name_en": "Other",
+          "name_ar": "أخرى",
+          "position": 10,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "compatible_brand",
+      "name_en": "Compatible brand",
+      "name_ar": "الماركة المتوافقة",
+      "data_type": "text",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": 60,
+      "depends_on": null,
+      "filter_widget": "none",
+      "searchable": true,
+      "position": 90,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "vehicles__spare_parts",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "bedrooms",
+      "name_en": "Bedrooms",
+      "name_ar": "غرف النوم",
+      "data_type": "integer",
+      "unit": null,
+      "min_value": 0,
+      "max_value": 20,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 100,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "real_estate__residential_properties_for_sale",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_sale__building_towers",
+          "mode": "override",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_sale__other_property",
+          "mode": "override",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent__building_towers",
+          "mode": "override",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent__other_property",
+          "mode": "override",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "bathrooms",
+      "name_en": "Bathrooms",
+      "name_ar": "دورات المياه",
+      "data_type": "integer",
+      "unit": null,
+      "min_value": 0,
+      "max_value": 20,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 110,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "real_estate__residential_properties_for_sale",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "area_sqm",
+      "name_en": "Area",
+      "name_ar": "المساحة",
+      "data_type": "decimal",
+      "unit": "m²",
+      "min_value": 1,
+      "max_value": 1000000,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 120,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "real_estate__residential_properties_for_sale",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__commercial_properties_for_sale",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__commercial_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__lands",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "furnishing",
+      "name_en": "Furnishing",
+      "name_ar": "التأثيث",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 130,
+      "active": true,
+      "options": [
+        {
+          "code": "furnished",
+          "parent_code": null,
+          "name_en": "Furnished",
+          "name_ar": "مفروش",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "semi_furnished",
+          "parent_code": null,
+          "name_en": "Semi-furnished",
+          "name_ar": "نصف مفروش",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "unfurnished",
+          "parent_code": null,
+          "name_en": "Unfurnished",
+          "name_ar": "غير مفروش",
+          "position": 2,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "real_estate__residential_properties_for_sale",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__commercial_properties_for_sale",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__residential_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "real_estate__commercial_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "bills_included",
+      "name_en": "Bills included",
+      "name_ar": "شامل الفواتير",
+      "data_type": "boolean",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "toggle",
+      "searchable": true,
+      "position": 140,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "real_estate__residential_properties_for_rent",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "storage_gb",
+      "name_en": "Storage",
+      "name_ar": "السعة التخزينية",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 150,
+      "active": true,
+      "options": [
+        {
+          "code": "gb_64",
+          "parent_code": null,
+          "name_en": "64 GB",
+          "name_ar": "64 جيجابايت",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "gb_128",
+          "parent_code": null,
+          "name_en": "128 GB",
+          "name_ar": "128 جيجابايت",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "gb_256",
+          "parent_code": null,
+          "name_en": "256 GB",
+          "name_ar": "256 جيجابايت",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "gb_512",
+          "parent_code": null,
+          "name_en": "512 GB",
+          "name_ar": "512 جيجابايت",
+          "position": 3,
+          "active": true
+        },
+        {
+          "code": "tb_1",
+          "parent_code": null,
+          "name_en": "1 TB",
+          "name_ar": "1 تيرابايت",
+          "position": 4,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "electronics__mobiles",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "job_type",
+      "name_en": "Job type",
+      "name_ar": "نوع الوظيفة",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 200,
+      "active": true,
+      "options": [
+        {
+          "code": "full_time",
+          "parent_code": null,
+          "name_en": "Full time",
+          "name_ar": "دوام كامل",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "part_time",
+          "parent_code": null,
+          "name_en": "Part time",
+          "name_ar": "دوام جزئي",
+          "position": 1,
+          "active": true
+        },
+        {
+          "code": "contract",
+          "parent_code": null,
+          "name_en": "Contract",
+          "name_ar": "عقد",
+          "position": 2,
+          "active": true
+        },
+        {
+          "code": "freelance",
+          "parent_code": null,
+          "name_en": "Freelance",
+          "name_ar": "عمل حر",
+          "position": 3,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "jobs__job_vacancies",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "jobs__job_seekers",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "experience_years",
+      "name_en": "Years of experience",
+      "name_ar": "سنوات الخبرة",
+      "data_type": "integer",
+      "unit": "years",
+      "min_value": 0,
+      "max_value": 50,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "range",
+      "searchable": true,
+      "position": 210,
+      "active": true,
+      "options": [],
+      "rules": [
+        {
+          "category": "jobs__job_vacancies",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "jobs__job_seekers",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "gender",
+      "name_en": "Gender",
+      "name_ar": "الجنس",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 300,
+      "active": true,
+      "options": [
+        {
+          "code": "male",
+          "parent_code": null,
+          "name_en": "Male",
+          "name_ar": "ذكر",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "female",
+          "parent_code": null,
+          "name_en": "Female",
+          "name_ar": "أنثى",
+          "position": 1,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "animals_birds__horses_sheep_camels",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    },
+    {
+      "code": "condition",
+      "name_en": "Condition",
+      "name_ar": "الحالة",
+      "data_type": "single_option",
+      "unit": null,
+      "min_value": null,
+      "max_value": null,
+      "max_length": null,
+      "depends_on": null,
+      "filter_widget": "select",
+      "searchable": true,
+      "position": 900,
+      "active": true,
+      "options": [
+        {
+          "code": "new",
+          "parent_code": null,
+          "name_en": "New",
+          "name_ar": "جديد",
+          "position": 0,
+          "active": true
+        },
+        {
+          "code": "used",
+          "parent_code": null,
+          "name_en": "Used",
+          "name_ar": "مستعمل",
+          "position": 1,
+          "active": true
+        }
+      ],
+      "rules": [
+        {
+          "category": "vehicles__cars",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__motorcycles",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__spare_parts",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "vehicles__heavy_equipment",
+          "mode": "enable",
+          "required": false,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "electronics",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "family_needs__men_fashion",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "family_needs__women_fashion",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "family_needs__kid_s_products",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "sport_fitness__sports_fitness",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        },
+        {
+          "category": "sport_fitness__scooter_bicycle",
+          "mode": "enable",
+          "required": true,
+          "position": null,
+          "config": {},
+          "condition": null
+        }
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "code": "doha",
+      "parent_code": null,
+      "name_en": "Doha",
+      "name_ar": "الدوحة",
+      "kind": "region",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "doha__west_bay",
+      "parent_code": "doha",
+      "name_en": "West Bay",
+      "name_ar": "الخليج الغربي",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "doha__the_pearl",
+      "parent_code": "doha",
+      "name_en": "The Pearl",
+      "name_ar": "اللؤلؤة",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "doha__al_dafna",
+      "parent_code": "doha",
+      "name_en": "Al Dafna",
+      "name_ar": "الدفنة",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "doha__al_sadd",
+      "parent_code": "doha",
+      "name_en": "Al Sadd",
+      "name_ar": "السد",
+      "kind": "city",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "doha__bin_mahmoud",
+      "parent_code": "doha",
+      "name_en": "Bin Mahmoud",
+      "name_ar": "فريج بن محمود",
+      "kind": "city",
+      "position": 4,
+      "active": true
+    },
+    {
+      "code": "doha__fereej_bin_omran",
+      "parent_code": "doha",
+      "name_en": "Fereej Bin Omran",
+      "name_ar": "فريج بن عمران",
+      "kind": "city",
+      "position": 5,
+      "active": true
+    },
+    {
+      "code": "doha__al_mansoura",
+      "parent_code": "doha",
+      "name_en": "Al Mansoura",
+      "name_ar": "المنصورة",
+      "kind": "city",
+      "position": 6,
+      "active": true
+    },
+    {
+      "code": "doha__najma",
+      "parent_code": "doha",
+      "name_en": "Najma",
+      "name_ar": "نجمة",
+      "kind": "city",
+      "position": 7,
+      "active": true
+    },
+    {
+      "code": "doha__old_airport",
+      "parent_code": "doha",
+      "name_en": "Old Airport",
+      "name_ar": "المطار القديم",
+      "kind": "city",
+      "position": 8,
+      "active": true
+    },
+    {
+      "code": "doha__al_hilal",
+      "parent_code": "doha",
+      "name_en": "Al Hilal",
+      "name_ar": "الهلال",
+      "kind": "city",
+      "position": 9,
+      "active": true
+    },
+    {
+      "code": "doha__madinat_khalifa",
+      "parent_code": "doha",
+      "name_en": "Madinat Khalifa",
+      "name_ar": "مدينة خليفة",
+      "kind": "city",
+      "position": 10,
+      "active": true
+    },
+    {
+      "code": "doha__msheireb",
+      "parent_code": "doha",
+      "name_en": "Msheireb",
+      "name_ar": "مشيرب",
+      "kind": "city",
+      "position": 11,
+      "active": true
+    },
+    {
+      "code": "doha__al_markhiya",
+      "parent_code": "doha",
+      "name_en": "Al Markhiya",
+      "name_ar": "المرخية",
+      "kind": "city",
+      "position": 12,
+      "active": true
+    },
+    {
+      "code": "doha__al_duhail",
+      "parent_code": "doha",
+      "name_en": "Al Duhail",
+      "name_ar": "الدحيل",
+      "kind": "city",
+      "position": 13,
+      "active": true
+    },
+    {
+      "code": "doha__onaiza",
+      "parent_code": "doha",
+      "name_en": "Onaiza",
+      "name_ar": "عنيزة",
+      "kind": "city",
+      "position": 14,
+      "active": true
+    },
+    {
+      "code": "doha__al_thumama",
+      "parent_code": "doha",
+      "name_en": "Al Thumama",
+      "name_ar": "الثمامة",
+      "kind": "city",
+      "position": 15,
+      "active": true
+    },
+    {
+      "code": "doha__nuaija",
+      "parent_code": "doha",
+      "name_en": "Nuaija",
+      "name_ar": "النعيجة",
+      "kind": "city",
+      "position": 16,
+      "active": true
+    },
+    {
+      "code": "doha__abu_hamour",
+      "parent_code": "doha",
+      "name_en": "Abu Hamour",
+      "name_ar": "أبو هامور",
+      "kind": "city",
+      "position": 17,
+      "active": true
+    },
+    {
+      "code": "doha__mesaimeer",
+      "parent_code": "doha",
+      "name_en": "Mesaimeer",
+      "name_ar": "مسيمير",
+      "kind": "city",
+      "position": 18,
+      "active": true
+    },
+    {
+      "code": "al_rayyan",
+      "parent_code": null,
+      "name_en": "Al Rayyan",
+      "name_ar": "الريان",
+      "kind": "region",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_rayyan",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Rayyan",
+      "name_ar": "الريان",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__muaither",
+      "parent_code": "al_rayyan",
+      "name_en": "Muaither",
+      "name_ar": "معيذر",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_gharafa",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Gharafa",
+      "name_ar": "الغرافة",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_luqta",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Luqta",
+      "name_ar": "اللقطة",
+      "kind": "city",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__education_city",
+      "parent_code": "al_rayyan",
+      "name_en": "Education City",
+      "name_ar": "المدينة التعليمية",
+      "kind": "city",
+      "position": 4,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__ain_khaled",
+      "parent_code": "al_rayyan",
+      "name_en": "Ain Khaled",
+      "name_ar": "عين خالد",
+      "kind": "city",
+      "position": 5,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_aziziya",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Aziziya",
+      "name_ar": "العزيزية",
+      "kind": "city",
+      "position": 6,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_waab",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Waab",
+      "name_ar": "الوعب",
+      "kind": "city",
+      "position": 7,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__bani_hajer",
+      "parent_code": "al_rayyan",
+      "name_en": "Bani Hajer",
+      "name_ar": "بني هاجر",
+      "kind": "city",
+      "position": 8,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__industrial_area",
+      "parent_code": "al_rayyan",
+      "name_en": "Industrial Area",
+      "name_ar": "المنطقة الصناعية",
+      "kind": "city",
+      "position": 9,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_wajbah",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Wajbah",
+      "name_ar": "الوجبة",
+      "kind": "city",
+      "position": 10,
+      "active": true
+    },
+    {
+      "code": "al_rayyan__al_sailiya",
+      "parent_code": "al_rayyan",
+      "name_en": "Al Sailiya",
+      "name_ar": "السيلية",
+      "kind": "city",
+      "position": 11,
+      "active": true
+    },
+    {
+      "code": "al_wakrah",
+      "parent_code": null,
+      "name_en": "Al Wakrah",
+      "name_ar": "الوكرة",
+      "kind": "region",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_wakrah__al_wakrah",
+      "parent_code": "al_wakrah",
+      "name_en": "Al Wakrah",
+      "name_ar": "الوكرة",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_wakrah__al_wukair",
+      "parent_code": "al_wakrah",
+      "name_en": "Al Wukair",
+      "name_ar": "الوكير",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_wakrah__mesaieed",
+      "parent_code": "al_wakrah",
+      "name_en": "Mesaieed",
+      "name_ar": "مسيعيد",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_wakrah__al_mashaf",
+      "parent_code": "al_wakrah",
+      "name_en": "Al Mashaf",
+      "name_ar": "المشاف",
+      "kind": "city",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "al_wakrah__barwa_city",
+      "parent_code": "al_wakrah",
+      "name_en": "Barwa City",
+      "name_ar": "مدينة بروة",
+      "kind": "city",
+      "position": 4,
+      "active": true
+    },
+    {
+      "code": "al_daayen",
+      "parent_code": null,
+      "name_en": "Al Daayen",
+      "name_ar": "الضعاين",
+      "kind": "region",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "al_daayen__lusail",
+      "parent_code": "al_daayen",
+      "name_en": "Lusail",
+      "name_ar": "لوسيل",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_daayen__simaisma",
+      "parent_code": "al_daayen",
+      "name_en": "Simaisma",
+      "name_ar": "سميسمة",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_daayen__al_kheesa",
+      "parent_code": "al_daayen",
+      "name_en": "Al Kheesa",
+      "name_ar": "الخيسة",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_daayen__umm_qarn",
+      "parent_code": "al_daayen",
+      "name_en": "Umm Qarn",
+      "name_ar": "أم قرن",
+      "kind": "city",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "al_daayen__rawdat_al_hamama",
+      "parent_code": "al_daayen",
+      "name_en": "Rawdat Al Hamama",
+      "name_ar": "روضة الحمامة",
+      "kind": "city",
+      "position": 4,
+      "active": true
+    },
+    {
+      "code": "al_daayen__leabaib",
+      "parent_code": "al_daayen",
+      "name_en": "Leabaib",
+      "name_ar": "لعبيب",
+      "kind": "city",
+      "position": 5,
+      "active": true
+    },
+    {
+      "code": "umm_salal",
+      "parent_code": null,
+      "name_en": "Umm Salal",
+      "name_ar": "أم صلال",
+      "kind": "region",
+      "position": 4,
+      "active": true
+    },
+    {
+      "code": "umm_salal__umm_salal_mohammed",
+      "parent_code": "umm_salal",
+      "name_en": "Umm Salal Mohammed",
+      "name_ar": "أم صلال محمد",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "umm_salal__umm_salal_ali",
+      "parent_code": "umm_salal",
+      "name_en": "Umm Salal Ali",
+      "name_ar": "أم صلال علي",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "umm_salal__al_kharaitiyat",
+      "parent_code": "umm_salal",
+      "name_en": "Al Kharaitiyat",
+      "name_ar": "الخريطيات",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "umm_salal__izghawa",
+      "parent_code": "umm_salal",
+      "name_en": "Izghawa",
+      "name_ar": "ازغوى",
+      "kind": "city",
+      "position": 3,
+      "active": true
+    },
+    {
+      "code": "al_khor_al_thakhira",
+      "parent_code": null,
+      "name_en": "Al Khor and Al Thakhira",
+      "name_ar": "الخور والذخيرة",
+      "kind": "region",
+      "position": 5,
+      "active": true
+    },
+    {
+      "code": "al_khor_al_thakhira__al_khor",
+      "parent_code": "al_khor_al_thakhira",
+      "name_en": "Al Khor",
+      "name_ar": "الخور",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_khor_al_thakhira__al_thakhira",
+      "parent_code": "al_khor_al_thakhira",
+      "name_en": "Al Thakhira",
+      "name_ar": "الذخيرة",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_khor_al_thakhira__ras_laffan",
+      "parent_code": "al_khor_al_thakhira",
+      "name_en": "Ras Laffan",
+      "name_ar": "راس لفان",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_shamal",
+      "parent_code": null,
+      "name_en": "Al Shamal",
+      "name_ar": "الشمال",
+      "kind": "region",
+      "position": 6,
+      "active": true
+    },
+    {
+      "code": "al_shamal__madinat_al_shamal",
+      "parent_code": "al_shamal",
+      "name_en": "Madinat Al Shamal",
+      "name_ar": "مدينة الشمال",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_shamal__al_ruwais",
+      "parent_code": "al_shamal",
+      "name_en": "Al Ruwais",
+      "name_ar": "الرويس",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_shamal__fuwairit",
+      "parent_code": "al_shamal",
+      "name_en": "Fuwairit",
+      "name_ar": "فويرط",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    },
+    {
+      "code": "al_sheehaniya",
+      "parent_code": null,
+      "name_en": "Al Sheehaniya",
+      "name_ar": "الشيحانية",
+      "kind": "region",
+      "position": 7,
+      "active": true
+    },
+    {
+      "code": "al_sheehaniya__al_sheehaniya",
+      "parent_code": "al_sheehaniya",
+      "name_en": "Al Sheehaniya",
+      "name_ar": "الشيحانية",
+      "kind": "city",
+      "position": 0,
+      "active": true
+    },
+    {
+      "code": "al_sheehaniya__dukhan",
+      "parent_code": "al_sheehaniya",
+      "name_en": "Dukhan",
+      "name_ar": "دخان",
+      "kind": "city",
+      "position": 1,
+      "active": true
+    },
+    {
+      "code": "al_sheehaniya__al_jumayliyah",
+      "parent_code": "al_sheehaniya",
+      "name_en": "Al Jumayliyah",
+      "name_ar": "الجميلية",
+      "kind": "city",
+      "position": 2,
+      "active": true
+    }
+  ]
 }

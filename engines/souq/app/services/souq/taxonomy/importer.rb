@@ -61,10 +61,16 @@ module Souq
         @existing_markets = Market.order(:id).lock.index_by(&:code)
         @category_code_by_id = @existing_categories.values.to_h { |row| [row.id, row.code] }
         @links = MarketCategory.order(:market_id, :position, :id).to_a
+        @location_sync = LocationSync.new(@document)
+        @attribute_sync = AttributeSync.new(@document, @category_code_by_id)
       end
 
       def build_report(dry_run)
-        Report.new(dry_run: dry_run, categories: category_section, markets: market_section, links: link_section)
+        attributes, options, rules = @attribute_sync.report
+        Report.new(
+          dry_run: dry_run, categories: category_section, markets: market_section, links: link_section,
+          locations: @location_sync.report, attributes: attributes, options: options, rules: rules
+        )
       end
 
       def category_section
@@ -145,6 +151,8 @@ module Souq
 
       def apply(account)
         write_categories
+        @location_sync.apply!
+        @attribute_sync.apply!(@rows)
         validate_effective_schema!
         write_markets
         write_links
@@ -237,11 +245,11 @@ module Souq
         end
       end
 
-      # The document only rewrites the category tree, so the effective schema of
-      # every category is replayed against the new ancestry while the import
-      # transaction is still open: a move it applied can orphan a rule inherited
-      # from a former ancestor (design section 3.4), exactly like
-      # `Souq::Categories::Move`. Aborting here keeps the previous version
+      # The effective schema of every category is replayed against the new
+      # ancestry, definitions, options and rules while the import transaction is
+      # still open: a move can orphan a rule inherited from a former ancestor
+      # (design section 3.4), exactly like `Souq::Categories::Move`, and a rule
+      # can name an option the same document deactivated. Aborting here keeps the previous version
       # untouched instead of leaving `/schema` to answer 503 on every request.
       def validate_effective_schema!
         catalog = Souq::Schema::Catalog.load

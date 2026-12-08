@@ -12,11 +12,13 @@ module Souq
     # time. Parsing never writes anything and never invents a label: a value
     # that is missing or malformed is an error, not a default.
     #
-    # Sections whose import belongs to another task (attributes in T7,
-    # locations in T9) stay in the format so an exported file is
-    # self-describing. They must be present and empty for now: T3 refuses to
-    # import them rather than drop the data silently.
+    # The `locations` and `attributes` sections are optional: a document that
+    # omits one is read as an empty list, so every row of that section is
+    # deactivated by the import exactly like an absent category.
     class Document
+      include DocumentLocations
+      include DocumentAttributes
+
       FORMAT_VERSION = 1
       MAX_DEPTH = 3
 
@@ -29,15 +31,13 @@ module Souq
       MARKET_STRING_KEYS = %w(description_en description_ar icon cover_url color).freeze
       CATEGORY_STRING_KEYS = %w(description_en description_ar icon cover_url color hashtag hashtag_ar).freeze
 
-      DEFERRED_SECTIONS = { 'attributes' => 'T7', 'locations' => 'T9' }.freeze
-
       def self.load(path)
         new(::JSON.parse(File.read(path)))
       rescue ::JSON::ParserError => e
         raise InvalidDocumentError, { 'format' => ["is not valid JSON (#{e.message})"] }
       end
 
-      attr_reader :format_version, :taxonomy_version, :markets, :categories
+      attr_reader :format_version, :taxonomy_version, :markets, :categories, :locations, :attributes
 
       def initialize(raw)
         @errors = {}
@@ -51,6 +51,8 @@ module Souq
         @taxonomy_version = raw['taxonomy_version']
         @markets = raw['markets']
         @categories = raw['categories']
+        @locations = raw.fetch('locations', [])
+        @attributes = raw.fetch('attributes', [])
       end
 
       def category_codes
@@ -59,6 +61,14 @@ module Souq
 
       def market_codes
         @market_codes ||= @markets.pluck('code')
+      end
+
+      def location_codes
+        @location_codes ||= @locations.pluck('code')
+      end
+
+      def attribute_codes
+        @attribute_codes ||= @attributes.pluck('code')
       end
 
       private
@@ -70,6 +80,8 @@ module Souq
         validate_categories
         validate_tree
         validate_market_links
+        validate_locations
+        validate_attributes
       end
 
       def validate_envelope
@@ -82,12 +94,11 @@ module Souq
         %w(markets categories).each do |section|
           add_error(section, 'must be an array') unless @raw[section].is_a?(Array)
         end
+        %w(locations attributes).each do |section|
+          add_error(section, 'must be an array') unless @raw.fetch(section, []).is_a?(Array)
+        end
         return unless @raw['markets'].is_a?(Array) && @raw['categories'].is_a?(Array)
 
-        DEFERRED_SECTIONS.each do |section, task|
-          value = @raw.fetch(section, [])
-          raise UnsupportedSectionError.new(section, task) unless value.is_a?(Array) && value.empty?
-        end
         add_error('categories', 'must not be empty') if @raw['categories'].empty?
       end
 
@@ -171,6 +182,12 @@ module Souq
       # section is a valid array and nothing is wrong with the entries so far.
       def readable?(section)
         @errors.empty? && @raw[section].is_a?(Array)
+      end
+
+      # Same as readable?, scoped to the errors of one section, so a mistake
+      # in the categories does not hide the tree problems of the locations.
+      def section_readable?(section)
+        @raw.fetch(section, []).is_a?(Array) && @errors.keys.none? { |key| key == section || key.start_with?("#{section}[") }
       end
 
       def market_codes_of(markets)

@@ -79,19 +79,59 @@ module Souq
         end
       end
 
-      attr_reader :dry_run, :categories, :markets, :links
+      # Category rules of an attribute, held as [category_code, attribute_code]
+      # pairs. The document is authoritative for the rules of every attribute
+      # it lists: a rule it no longer declares is removed (a rule is
+      # configuration, not data a listing points to).
+      class Rules
+        attr_reader :added, :updated, :removed
+
+        def initialize(added: [], updated: [], removed: [])
+          @added = added.freeze
+          @updated = updated.freeze
+          @removed = removed.freeze
+        end
+
+        def changed?
+          added.any? || updated.any? || removed.any?
+        end
+
+        def to_h
+          { 'added' => pairs_to_h(added), 'updated' => pairs_to_h(updated), 'removed' => pairs_to_h(removed) }
+        end
+
+        def text
+          header = "attribute rules: #{added.size} added, #{updated.size} updated, #{removed.size} removed"
+          lines = added.map { |category, attribute| "  + rule #{attribute} on category #{category}" }
+          lines.concat(updated.map { |category, attribute| "  ~ rule #{attribute} on category #{category}" })
+          lines.concat(removed.map { |category, attribute| "  - rule #{attribute} on category #{category} (removed)" })
+          [header, *lines]
+        end
+
+        private
+
+        def pairs_to_h(pairs)
+          pairs.map { |category, attribute| { 'category' => category, 'attribute' => attribute } }
+        end
+      end
+
+      attr_reader :dry_run, :categories, :markets, :links, :locations, :attributes, :options, :rules
       attr_accessor :taxonomy_version
 
-      def initialize(dry_run:, categories:, markets:, links:, taxonomy_version: nil)
+      def initialize(dry_run:, categories:, markets:, links:, locations: Section.new, attributes: Section.new, options: Section.new, rules: Rules.new, taxonomy_version: nil)
         @dry_run = dry_run
         @categories = categories
         @markets = markets
         @links = links
+        @locations = locations
+        @attributes = attributes
+        @options = options
+        @rules = rules
         @taxonomy_version = taxonomy_version
       end
 
       def changed?
-        categories.changed? || markets.changed? || links.changed?
+        [categories, markets, links, locations, attributes, options, rules].any?(&:changed?)
       end
 
       def to_h
@@ -102,11 +142,18 @@ module Souq
           'categories' => categories.to_h,
           'markets' => markets.to_h,
           'market_links' => links.to_h,
+          'locations' => locations.to_h,
+          'attributes' => attributes.to_h,
+          'attribute_options' => options.to_h,
+          'attribute_rules' => rules.to_h,
         }
       end
 
       def to_text
-        [header, *categories.text('category'), *markets.text('market'), *links.text].join("\n")
+        [
+          header, *categories.text('category'), *markets.text('market'), *links.text,
+          *locations.text('location'), *attributes.text('attribute'), *options.text('option'), *rules.text
+        ].join("\n")
       end
 
       # A run that changes nothing has no new version to show: printing
