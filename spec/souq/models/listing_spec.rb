@@ -15,8 +15,13 @@ RSpec.describe Souq::Listing do # rubocop:disable RSpec/SpecFilePathFormat
     expect(listing.account_id).to eq(listing.status.account_id)
   end
 
-  it 'refuses nonempty attributes and non-object values' do
-    [{ 'brand' => 'toyota' }, [], nil].each do |value|
+  it 'accepts an object of attribute values' do
+    listing.attribute_values = { 'year' => 2019 }
+    expect(listing).to be_valid
+  end
+
+  it 'refuses non-object attribute values' do
+    [[], nil, 'toyota'].each do |value|
       listing.attribute_values = value
       expect(listing).to_not be_valid
       expect(listing.errors[:attribute_values]).to be_present

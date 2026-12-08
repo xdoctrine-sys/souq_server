@@ -216,8 +216,12 @@ RSpec.describe 'SOUQ listings API', type: :request do
       expect_rejected('listing.location', 'does not exist', listing: listing_payload.merge(location: 'nowhere'))
     end
 
-    it 'rejects attributes until the validator is available' do
-      expect_rejected('listing.attributes', 'must be empty until the attribute validator is available', listing: listing_payload.merge(attributes: { brand: 'Toyota' }))
+    it 'rejects an attribute outside the category schema' do
+      expect_rejected('listing.attributes.brand', 'is not part of the category schema', listing: listing_payload.merge(attributes: [{ code: 'brand', value: 'toyota' }]))
+    end
+
+    it 'rejects attributes that are not a list of {code, value} objects' do
+      expect_rejected('listing.attributes', 'must be a list of {code, value} objects', listing: listing_payload.merge(attributes: 'brand=toyota'))
     end
 
     it 'leaves no trace after a rejection' do
@@ -411,13 +415,24 @@ RSpec.describe 'SOUQ listings API', type: :request do
       expect(listing.status.edited_at).to be_nil
     end
 
-    it 'refuses to change the category' do
+    it 'changes the category when the new schema accepts the attributes' do
       listing = fabricate_listing(account: user.account)
 
       put "/api/v1/souq/listings/#{listing.id}", params: { listing: listing_payload.merge(category: vehicles.code) }, headers: headers
 
+      expect(response).to have_http_status(200)
+      expect(listing.reload).to have_attributes(category_id: vehicles.id, category_code: 'vehicles')
+      expect(response.parsed_body.fetch('souq_listing').fetch('category').fetch('code')).to eq('vehicles')
+    end
+
+    it 'refuses a category that is not listable' do
+      listing = fabricate_listing(account: user.account)
+      vehicles.update!(listable: false)
+
+      put "/api/v1/souq/listings/#{listing.id}", params: { listing: listing_payload.merge(category: vehicles.code) }, headers: headers
+
       expect(response).to have_http_status(422)
-      expect(response.parsed_body.fetch('details').fetch('listing.category')).to include('cannot be changed yet')
+      expect(response.parsed_body.fetch('details').fetch('listing.category')).to include('is not listable')
       expect(listing.reload.category_code).to eq('cars')
     end
   end

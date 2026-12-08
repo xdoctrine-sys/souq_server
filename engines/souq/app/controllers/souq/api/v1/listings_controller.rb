@@ -105,9 +105,9 @@ class Souq::Api::V1::ListingsController < Api::BaseController
     end
   end
 
-  # `to_unsafe_h` is deliberate: it is the only way to see an `attributes` value
-  # that was not declared, and rejecting a non-empty `attributes` is part of the
-  # contract until T11b. Validation happens in Souq::Listings::Input.
+  # `to_unsafe_h` is deliberate: `attributes` holds values whose codes come
+  # from the category schema, so they cannot be declared here. Validation
+  # happens in Souq::Listings::Input against that schema.
   def listing_params
     raw = params[:listing]
 
