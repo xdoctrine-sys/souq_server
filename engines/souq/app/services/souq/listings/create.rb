@@ -26,7 +26,7 @@ module Souq
           currency: draft[:currency],
           price_period: draft[:price_period],
           location: draft[:location],
-          attribute_values: {},
+          attribute_values: draft[:attribute_values] || {},
           state: :active,
           published_at: status.created_at
         )
@@ -48,6 +48,7 @@ module Souq
       # (rendered as 422 by the controller) before touching the database when the
       # request is rejected.
       def call
+        snapshot_before = Souq::Current.taxonomy_snapshot
         input = Input.new(@listing_params).validate!
         @status_params[:visibility] = resolve_visibility!
 
@@ -59,6 +60,10 @@ module Souq
         PostStatusService.new.call(@account, post_options)
       ensure
         Souq::Current.listing_draft = nil
+        # Validating the attributes reads the taxonomy snapshot. A call made
+        # outside a request or a job (console, rake, a proof) must leave
+        # Souq::Current as it found it.
+        Souq::Current.taxonomy_snapshot = nil if snapshot_before.nil?
       end
 
       private

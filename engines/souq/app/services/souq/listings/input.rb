@@ -9,8 +9,16 @@ module Souq
     # `{ "error": ..., "details": { "listing.price": ["..."] } }` without
     # leaking internal attribute names.
     #
-    # `category_required: false` is used by the update path: the category is
-    # optional there and is never changed (design section 5.3, T11b).
+    # `current:` is used by the update path (design section 5.3, T11b): the
+    # category is optional there and defaults to the listing's own, and an
+    # absent `attributes` keeps the listing's current values. Either way the
+    # values are checked against the effective schema of the resulting
+    # category, so a category change is only accepted when the new schema
+    # accepts them, and the 422 then lists the attributes to fix.
+    #
+    # `attributes` is a list of `{ "code": ..., "value": ... }` objects rather
+    # than an object, so that masto.js does not camelCase the codes on the
+    # Elk side (design section 5.1). It is stored as an object keyed by code.
     class Input
       PRICE_MODES = %w(fixed negotiable on_request free none).freeze
       PRICED_MODES = %w(fixed negotiable).freeze
@@ -20,10 +28,19 @@ module Souq
 
       attr_reader :category
 
-      def initialize(raw, category_required: true)
+      def initialize(raw, current: nil)
         @raw = (raw || {}).to_h.symbolize_keys
-        @category_required = category_required
+        @current = current
         @details = {}
+      end
+
+      # The category the listing will have once this input is applied.
+      def effective_category
+        @category || @current&.category
+      end
+
+      def category_changed?
+        @current.present? && @category.present? && @category.id != @current.category_id
       end
 
       def validate!
@@ -32,6 +49,7 @@ module Souq
         resolve_price
         resolve_location
         resolve_attributes
+        validate_attributes
 
         raise ValidationError, @details unless @details.empty?
 
@@ -47,6 +65,7 @@ module Souq
           currency: @currency,
           price_period: @price_period,
           location: @location,
+          attribute_values: @attribute_values,
         }
       end
 
@@ -64,7 +83,7 @@ module Souq
         code = @raw[:category]
 
         if blank?(code)
-          add(:category, 'is required') if @category_required
+          add(:category, 'is required') if @current.nil?
           return
         end
 
@@ -187,11 +206,54 @@ module Souq
       end
 
       def resolve_attributes
+        unless @raw.key?(:attributes)
+          @submitted_attributes = @current ? @current.attribute_values.to_h : {}
+          return
+        end
+
         raw = @raw[:attributes]
+        raw = raw.values if raw.is_a?(Hash) && raw.keys.all? { |key| key.to_s.match?(/\A\d+\z/) }
+        return @submitted_attributes = {} if raw.nil? || raw == '' || raw == []
 
-        return if blank?(raw)
+        unless raw.is_a?(Array)
+          add(:attributes, 'must be a list of {code, value} objects')
+          return
+        end
 
-        add(:attributes, 'must be empty until the attribute validator is available')
+        @submitted_attributes = {}
+        raw.each { |entry| collect_attribute(entry) }
+      end
+
+      def collect_attribute(entry)
+        entry = entry.to_h.stringify_keys if entry.respond_to?(:to_h) && !entry.is_a?(Array)
+        code = entry.is_a?(Hash) ? entry['code'] : nil
+
+        if !code.is_a?(String) || code.strip.empty? || !entry.key?('value')
+          add(:attributes, 'must be a list of {code, value} objects')
+        elsif @submitted_attributes.key?(code)
+          add("attributes.#{code}", 'is given more than once')
+        else
+          @submitted_attributes[code] = entry['value']
+        end
+      end
+
+      # Runs only once the category and the shape of the list are known to be
+      # good: the validator reads the effective schema of that category from
+      # the taxonomy snapshot, never the database.
+      def validate_attributes
+        category = effective_category
+        return if category.nil? || @submitted_attributes.nil? || @details.key?('listing.category')
+        return if @details.keys.any? { |key| key.start_with?('listing.attributes') }
+
+        result = Souq::ListingAttributesValidator.call(category: category, values: @submitted_attributes)
+        if result.valid?
+          @attribute_values = result.values
+        else
+          result.errors.each do |code, issues|
+            field = code == Souq::ListingAttributesValidator::CATEGORY_KEY ? 'attributes' : "attributes.#{code}"
+            issues.each { |issue| add(field, issue[:message]) }
+          end
+        end
       end
     end
   end

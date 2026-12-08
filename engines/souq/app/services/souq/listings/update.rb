@@ -5,8 +5,10 @@ module Souq
     # Updates the SOUQ half of a listing (title, price, location) and, when the
     # request carries a new status text, the Mastodon half too.
     #
-    # The update is a full replacement of the listing fields (PUT semantics);
-    # the category is immutable until T11b.
+    # The update is a full replacement of the listing fields (PUT semantics),
+    # except `attributes`, which keeps the current values when the request
+    # leaves it out. The category may change (T11b) only to a category whose
+    # schema accepts the resulting attributes; Input lists the ones to fix.
     #
     # When the status half changes (new text or a media selection), the listing
     # fields are applied by the `Status.after_update` callback declared in
@@ -43,15 +45,15 @@ module Souq
       end
 
       def call
-        input = Input.new(@listing_params, category_required: false).validate!
-        reject_category_change!(input)
+        snapshot_before = Souq::Current.taxonomy_snapshot
+        @input = Input.new(@listing_params, current: @listing).validate!
         StatusText.ensure_fits!(@status.account, new_text, @status.spoiler_text) if text_changed?
 
         if status_half_changes?
           Souq::Current.listing_update = {
             status_id: @status.id,
             listing_id: @listing.id,
-            attributes: listing_attributes(input),
+            attributes: listing_attributes(@input),
             consumed: false,
           }
           UpdateStatusService.new.call(@status, @status.account_id, status_update_options)
@@ -66,7 +68,7 @@ module Souq
         unless consumed?
           consume_rate_limit!
           begin
-            @listing.update!(listing_attributes(input))
+            @listing.update!(listing_attributes(@input))
             DistributionWorker.perform_async(@status.id, { 'update' => true, 'skip_notifications' => true })
           rescue
             rollback_rate_limit!
@@ -81,6 +83,8 @@ module Souq
         @listing.reload
       ensure
         Souq::Current.listing_update = nil
+        # See Create#call: leave Souq::Current as it was found.
+        Souq::Current.taxonomy_snapshot = nil if snapshot_before.nil?
       end
 
       private
@@ -90,7 +94,15 @@ module Souq
       end
 
       def text_changed?
-        @status_params[:text].present? && new_text != @status.text
+        requested_text.present? && new_text != @status.text
+      end
+
+      # A category change also counts as a request to rewrite the text, so the
+      # status picks up the hashtag of the new category.
+      def requested_text
+        return @status_params[:text] if @status_params[:text].present?
+
+        @status.text if @input&.category_changed?
       end
 
       # The status half is routed through UpdateStatusService when the request
@@ -106,7 +118,7 @@ module Souq
       # tags are rebuilt from the text, so an edit that leaves the hashtag out
       # would otherwise drop the listing from its hashtag timeline.
       def new_text
-        @new_text ||= StatusText.with_hashtag(@status_params[:text].to_s, @listing.category)
+        @new_text ||= StatusText.with_hashtag(requested_text.to_s, @input.effective_category)
       end
 
       def status_update_options
@@ -138,12 +150,6 @@ module Souq
         @rate_limiter ||= RateLimiter.new(@status.account, family: :statuses)
       end
 
-      def reject_category_change!(input)
-        return if input.category.nil? || input.category.id == @listing.category_id
-
-        raise ValidationError, { 'listing.category' => ['cannot be changed yet'] }
-      end
-
       # Normalized, plain-valued attributes: no ActiveRecord object may reach
       # Souq::Current, so the location is stored as an id.
       def listing_attributes(input)
@@ -155,6 +161,9 @@ module Souq
           currency: normalized[:currency],
           price_period: normalized[:price_period],
           location_id: normalized[:location]&.id,
+          category_id: input.effective_category.id,
+          category_code: input.effective_category.code,
+          attribute_values: normalized[:attribute_values],
         }
       end
     end

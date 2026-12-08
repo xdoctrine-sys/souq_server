@@ -18,15 +18,17 @@ module Souq
     validates :local, inclusion: { in: [true, false] }
     validates :price_minor, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 9_223_372_036_854_775_807 }, allow_nil: true
     validates :currency, inclusion: { in: ->(_) { Souq.configuration.allowed_currencies } }, allow_nil: true
-    validate :empty_attributes
+    validate :object_attributes
     validate :consistent_price
     validate :consistent_status
     validate :local_category, on: :create
 
     private
 
-    def empty_attributes
-      errors.add(:attribute_values, 'must be an empty object until the attribute validator is available') unless attribute_values == {}
+    # The values themselves are checked against the category schema by
+    # Souq::ListingAttributesValidator in Souq::Listings::Input (T11b).
+    def object_attributes
+      errors.add(:attribute_values, 'must be an object') unless attribute_values.is_a?(Hash)
     end
 
     def consistent_price

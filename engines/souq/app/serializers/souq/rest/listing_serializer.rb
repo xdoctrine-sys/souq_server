@@ -12,9 +12,11 @@ module Souq
       attribute :price
       attribute :location
       # `attributes` is also an ActiveModel::Serializer method, so the value is
-      # provided by a block instead of naming a method after it.
+      # provided by a block instead of naming a method after it. It is a list
+      # of `{ code, value }` in schema order (design section 7.1), so masto.js
+      # keeps the codes intact on the Elk side.
       attribute :attributes do
-        []
+        attribute_list
       end
       attribute :state
       attribute :taxonomy_version
@@ -50,6 +52,15 @@ module Souq
       end
 
       private
+
+      def attribute_list
+        values = object.attribute_values
+        return [] if values.blank?
+
+        order = Souq::TaxonomyCache.schema(object.category_code)&.codes || []
+        codes = (order & values.keys) + (values.keys - order)
+        codes.map { |code| { code: code, value: values[code] } }
+      end
 
       def amount
         return if object.price_minor.nil? || object.currency.nil?
