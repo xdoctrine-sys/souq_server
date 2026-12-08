@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_010003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1319,6 +1319,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_010003) do
     t.index ["category_id", "state", "price_minor", "status_id"], name: "index_souq_listings_category_price", where: "(price_minor IS NOT NULL)"
     t.index ["category_id", "state", "published_at"], name: "index_souq_listings_category_recent", order: { published_at: :desc }
     t.index ["location_id"], name: "index_souq_listings_on_location_id"
+    t.index ["price_minor", "status_id"], name: "index_souq_listings_price", where: "(price_minor IS NOT NULL)"
+    t.index ["published_at", "status_id"], name: "index_souq_listings_recent", order: :desc
     t.index ["status_id"], name: "index_souq_listings_on_status_id", unique: true
     t.check_constraint "(price_mode = ANY (ARRAY[0, 1])) AND price_minor IS NOT NULL AND price_minor > 0 AND currency IS NOT NULL OR (price_mode = ANY (ARRAY[2, 3, 4])) AND price_minor IS NULL AND currency IS NULL", name: "souq_listing_price_consistency"
     t.check_constraint "char_length(title::text) >= 1 AND char_length(title::text) <= 140", name: "souq_listing_title"

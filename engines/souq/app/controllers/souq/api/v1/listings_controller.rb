@@ -9,8 +9,9 @@
 # by Souq::StatusExtension, so a client can insert it straight into its timeline.
 class Souq::Api::V1::ListingsController < Api::BaseController
   include Authorization
+  include Souq::ListingPage
 
-  before_action -> { authorize_if_got_token! :read, :'read:statuses' }, only: [:show]
+  before_action -> { authorize_if_got_token! :read, :'read:statuses' }, only: [:index, :show]
   before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :state]
   before_action :require_user!, only: [:create, :update, :state]
   before_action :set_listing, only: [:show]
@@ -21,6 +22,12 @@ class Souq::Api::V1::ListingsController < Api::BaseController
   override_rate_limit_headers :state, family: :statuses
 
   rescue_from Souq::Listings::ValidationError, with: :render_listing_error
+
+  # Search (design section 6.3): see Souq::Search::Listings for the filters.
+  def index
+    cache_if_unauthenticated!
+    render_listing_page(Souq::Search::Listings.call(search_params, viewer: current_account))
+  end
 
   def show
     cache_if_unauthenticated!
