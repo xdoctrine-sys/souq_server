@@ -1,0 +1,14 @@
+- content_for :page_title do
+  = t("souq.admin.pages.#{souq_page}")
+
+- content_for :header_tags do
+  %link{ rel: 'stylesheet', href: '/admin/souq/assets/admin.css' }
+  %script{ src: '/admin/souq/assets/sortable.min.js', defer: true }
+  %script{ src: '/admin/souq/assets/admin.js', defer: true }
+
+%nav.souq-admin-tabs
+  - Souq::Admin::PagesController::PAGES.each do |page|
+    = link_to t("souq.admin.pages.#{page}"), "/admin/souq/#{page}", class: ('selected' if page == souq_page), 'aria-current': ('page' if page == souq_page)
+
+#souq-admin{ dir: locale_direction, data: { page: souq_page, locale: I18n.locale, strings: t('souq.admin.js').to_json } }
+  %p.souq-admin-loading= t('souq.admin.js.loading')

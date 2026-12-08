@@ -1,0 +1,74 @@
+en:
+  souq:
+    admin:
+      pages:
+        categories: SOUQ categories
+        attributes: SOUQ attributes
+        markets: SOUQ markets
+      js:
+        loading: Loading…
+        reload: Reload
+        save: Save
+        cancel: Cancel
+        create: Create
+        delete: Delete
+        confirm_delete: Confirm delete
+        edit: Edit
+        add_child: Add a subcategory
+        add_root: Add a top-level category
+        add: Add
+        saved: Saved.
+        conflict: Someone changed this data in the meantime. The latest version is now shown; please check it and try again.
+        error: 'The change was refused:'
+        network_error: The server could not be reached. Nothing was changed.
+        drag_hint: Drag a category by its handle to move it. Moving a category also renumbers its siblings.
+        inactive: inactive
+        not_listable: not listable
+        code: Code
+        name_en: Name (English)
+        name_ar: Name (Arabic)
+        description_en: Description (English)
+        description_ar: Description (Arabic)
+        hashtag: Hashtag (English)
+        hashtag_ar: Hashtag (Arabic)
+        icon: Icon
+        color: Color
+        cover_url: Cover image URL
+        position: Position
+        active: Active
+        listable: Listings allowed
+        parent: Parent
+        new_category: New category
+        edit_category: Edit category
+        rules: Attribute rules
+        rules_hint: Rules apply to this category and every subcategory. A subcategory changes an inherited rule with "override".
+        definition: Attribute
+        mode: Mode
+        required: Required
+        inherited: inherited
+        config: Settings (JSON)
+        condition: Condition (JSON)
+        effective_schema: Form fields of this category
+        add_rule: Add a rule
+        remove: Remove
+        save_rules: Save the rules
+        invalid_json: This field must contain valid JSON.
+        data_type: Type
+        unit: Unit
+        min_value: Minimum
+        max_value: Maximum
+        max_length: Maximum length
+        depends_on: Depends on
+        filter_widget: Filter widget
+        searchable: Searchable
+        options: Choices
+        parent_code: Parent choice
+        new_attribute: New attribute
+        edit_attribute: Edit attribute
+        new_option: New choice
+        new_market: New market
+        edit_market: Edit market
+        market_categories: Categories of this market (one code per line, in order)
+        'yes': 'Yes'
+        'no': 'No'
+        none: '—'

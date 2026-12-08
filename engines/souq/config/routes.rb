@@ -16,6 +16,13 @@ Souq::Engine.routes.draw do
   put '/api/v1/souq/listings/:id', to: 'api/v1/listings#update'
   post '/api/v1/souq/listings/:id/state', to: 'api/v1/listings#state'
 
+  # Admin pages (design section 6.5), inside Mastodon's admin layout.
+  get '/admin/souq', to: redirect('/admin/souq/categories')
+  get '/admin/souq/categories', to: 'admin/pages#categories', as: :souq_admin_categories
+  get '/admin/souq/attributes', to: 'admin/pages#attributes', as: :souq_admin_attributes
+  get '/admin/souq/markets', to: 'admin/pages#markets', as: :souq_admin_markets
+  get '/admin/souq/assets/*file', to: 'admin/assets#show', format: false
+
   # Admin API (design section 6.4), behind `manage_taxonomies`.
   scope '/api/v1/souq/admin', module: 'api/v1/admin', as: 'souq_admin_api' do
     get 'categories', to: 'categories#index'

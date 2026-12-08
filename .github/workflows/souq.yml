@@ -79,3 +79,71 @@ jobs:
           DB_NAME: souq_commit_proof_test
           SOUQ_COMMIT_PROOF: '1'
         run: bin/rspec spec/souq/proof --order defined
+
+  # T8: the admin pages in a real headless browser (drag and drop, 409,
+  # Arabic RTL, no console or CSP error). Needs the compiled front-end assets
+  # for Mastodon's admin layout, like the upstream end-to-end job.
+  souq-admin-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:14-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 1s
+          --health-timeout 3s
+          --health-retries 50
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 1s
+          --health-timeout 3s
+          --health-retries 50
+        ports:
+          - 6379:6379
+
+    env:
+      RAILS_ENV: test
+      BUNDLE_WITH: test
+      DB_HOST: localhost
+      DB_USER: postgres
+      DB_PASS: postgres
+      DB_NAME: souq_admin_ui_test
+      LOCAL_DOMAIN: localhost:3000
+      LOCAL_HTTPS: false
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Ruby environment
+        uses: ./.github/actions/setup-ruby
+
+      - name: Set up Javascript environment
+        uses: ./.github/actions/setup-javascript
+
+      - name: Precompile assets
+        run: bin/rails assets:precompile
+
+      - name: Prepare database
+        run: bin/rails db:create db:schema:load
+
+      - name: Install Playwright Chromium browser (with deps)
+        run: yarn run playwright install --with-deps chromium
+
+      - name: Run SOUQ admin browser specs
+        run: bin/rspec spec/souq/system --tag js
+
+      - name: Archive SOUQ admin screenshots
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: souq-admin-screenshots
+          path: tmp/souq-admin-screenshots/
