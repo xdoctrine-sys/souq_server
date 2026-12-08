@@ -121,7 +121,8 @@ RSpec.describe 'SOUQ listing update proof', if: ENV['SOUQ_COMMIT_PROOF'] == '1',
     expect(observations.map(&:first)).to eq(%i(distribution activity_pub))
     expect(observations.map(&:last).uniq).to eq(
       [{
-        text: 'Updated proof listing text',
+        # The new text left the category hashtag out: it is kept (T3-02, option B).
+        text: 'Updated proof listing text #proofcars',
         title: 'Updated proof title',
         price_minor: 200_000,
         location: 'proof_doha',
