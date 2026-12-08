@@ -1,11 +1,11 @@
 en:
   souq:
     admin:
-      menu: SOUQ
+      menu: SUQ
       pages:
-        categories: SOUQ categories
-        attributes: SOUQ attributes
-        markets: SOUQ markets
+        categories: SUQ categories
+        attributes: SUQ attributes
+        markets: SUQ markets
       js:
         loading: Loading…
         reload: Reload
