@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
-require_relative '../../support/taxonomy'
+require_relative '../support/taxonomy'
 
 # T8: the admin pages are shells inside Mastodon's admin layout, behind the
-# same `manage_taxonomies` permission as the admin API, with their vendored
-# assets served from the same origin.
-RSpec.describe 'SOUQ admin pages', type: :request do
+# same `manage_taxonomies` permission as the admin API. The layout needs the
+# compiled front-end assets, so these examples are tagged `:js` and run in the
+# `souq-admin-ui` CI job, which builds them, instead of the `souq` job.
+RSpec.describe 'SOUQ admin pages', :js, type: :request do
   it 'renders every page for an admin, with the strings of the locale' do
     sign_in Fabricate(:admin_user)
 
@@ -38,18 +39,5 @@ RSpec.describe 'SOUQ admin pages', type: :request do
     get '/admin/souq/categories'
 
     expect(response).to have_http_status(403)
-  end
-
-  it 'serves only the listed assets' do
-    get '/admin/souq/assets/sortable.min.js'
-    expect(response).to have_http_status(200)
-    expect(response.media_type).to eq('text/javascript')
-    expect(response.body).to start_with('/*! Sortable 1.15.7 - MIT')
-
-    get '/admin/souq/assets/admin.css'
-    expect(response.media_type).to eq('text/css')
-
-    get '/admin/souq/assets/README.js'
-    expect(response).to have_http_status(404)
   end
 end
