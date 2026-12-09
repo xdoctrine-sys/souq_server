@@ -25,10 +25,16 @@ RSpec.describe Souq::Configuration do
     { 'SOUQ_ALLOWED_CURRENCIES' => 'QAR,' },
     { 'SOUQ_ALLOWED_CURRENCIES' => 'USD' },
     { 'SOUQ_DEFAULT_CURRENCY' => 'KWD' },
+    { 'SOUQ_SOCIAL_FEED_ENABLED' => 'yes' },
   ].each do |environment|
     it "refuses invalid configuration #{environment}" do
       expect { described_class.new(environment) }.to raise_error(ArgumentError)
     end
+  end
+
+  it 'turns the Discussions feed on by default and off with SOUQ_SOCIAL_FEED_ENABLED=false' do
+    expect(described_class.new({}).social_feed_enabled).to be(true)
+    expect(described_class.new('SOUQ_SOCIAL_FEED_ENABLED' => 'false').social_feed_enabled).to be(false)
   end
 
   it 'keeps the same configuration object after boot' do
