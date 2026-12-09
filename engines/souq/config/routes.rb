@@ -8,6 +8,8 @@ Souq::Engine.routes.draw do
   get '/api/v1/souq/markets', to: 'api/v1/markets#index'
   get '/api/v1/souq/categories', to: 'api/v1/categories#index'
   get '/api/v1/souq/categories/:code/schema', to: 'api/v1/schemas#show'
+  get '/api/v1/souq/categories/:code/feed', to: 'api/v1/feeds#category'
+  get '/api/v1/souq/markets/:code/feed', to: 'api/v1/feeds#market'
   get '/api/v1/souq/categories/:code', to: 'api/v1/categories#show'
   get '/api/v1/souq/locations', to: 'api/v1/locations#index'
 
