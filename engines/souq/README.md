@@ -4,14 +4,14 @@
 
 Read once by the engine initializer at boot, without any database write:
 
-| Variable                  | Default | Validation                                                   |
-| ------------------------- | ------- | ------------------------------------------------------------ |
-| `SOUQ_COUNTRY_CODE`       | `QA`    | Two uppercase ASCII letters (ISO alpha-2 format)             |
-| `SOUQ_DEFAULT_CURRENCY`   | `QAR`   | Must belong to the allowed list                              |
-| `SOUQ_ALLOWED_CURRENCIES` | `QAR`   | Nonempty comma-separated supported codes, whitespace trimmed |
-| `SOUQ_SOCIAL_FEED_ENABLED` | `true` | `true` or `false` |
-| `SOUQ_FEDERATION_ENABLED` | `true`  | `true` or `false` (F1/F2) |
-| `SOUQ_FEDERATION_NAMESPACE` | unset | https URL ending with `#` or `/`; unset means `https://<LOCAL_DOMAIN>/ns/souq#` |
+| Variable                    | Default | Validation                                                                      |
+| --------------------------- | ------- | ------------------------------------------------------------------------------- |
+| `SOUQ_COUNTRY_CODE`         | `QA`    | Two uppercase ASCII letters (ISO alpha-2 format)                                |
+| `SOUQ_DEFAULT_CURRENCY`     | `QAR`   | Must belong to the allowed list                                                 |
+| `SOUQ_ALLOWED_CURRENCIES`   | `QAR`   | Nonempty comma-separated supported codes, whitespace trimmed                    |
+| `SOUQ_SOCIAL_FEED_ENABLED`  | `true`  | `true` or `false`                                                               |
+| `SOUQ_FEDERATION_ENABLED`   | `true`  | `true` or `false` (F1/F2)                                                       |
+| `SOUQ_FEDERATION_NAMESPACE` | unset   | https URL ending with `#` or `/`; unset means `https://<LOCAL_DOMAIN>/ns/souq#` |
 
 Supported currency exponents: QAR, SAR, AED = 2; KWD, BHD, OMR = 3.
 Unknown currencies, empty entries and invalid configuration abort boot.
