@@ -12,14 +12,15 @@ class Souq::Api::V1::ListingsController < Api::BaseController
   include Souq::ListingPage
 
   before_action -> { authorize_if_got_token! :read, :'read:statuses' }, only: [:index, :show]
-  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :state]
-  before_action :require_user!, only: [:create, :update, :state]
+  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :state, :renew]
+  before_action :require_user!, only: [:create, :update, :state, :renew]
   before_action :set_listing, only: [:show]
-  before_action :set_owned_listing, only: [:update, :state]
+  before_action :set_owned_listing, only: [:update, :state, :renew]
 
   override_rate_limit_headers :create, family: :statuses
   override_rate_limit_headers :update, family: :statuses
   override_rate_limit_headers :state, family: :statuses
+  override_rate_limit_headers :renew, family: :statuses
 
   rescue_from Souq::Listings::ValidationError, with: :render_listing_error
 
@@ -56,6 +57,12 @@ class Souq::Api::V1::ListingsController < Api::BaseController
 
   def state
     @listing = Souq::Listings::ChangeState.call(@listing, params[:state])
+
+    render json: @listing.status, serializer: REST::StatusSerializer
+  end
+
+  def renew
+    @listing = Souq::Listings::Renew.call(@listing)
 
     render json: @listing.status, serializer: REST::StatusSerializer
   end

@@ -19,6 +19,7 @@ module Souq
         attribute_list
       end
       attribute :state
+      attribute :expires_at
       attribute :taxonomy_version
 
       def id
@@ -48,7 +49,11 @@ module Souq
       end
 
       def state
-        object.state
+        object.effective_state
+      end
+
+      def expires_at
+        object.expires_at&.iso8601
       end
 
       def taxonomy_version

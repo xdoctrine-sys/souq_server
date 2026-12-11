@@ -67,6 +67,7 @@ RSpec.describe 'SOUQ listings API', type: :request do
       'location' => nil,
       'attributes' => [],
       'state' => 'active',
+      'expires_at' => listing.expires_at&.iso8601,
       'taxonomy_version' => version,
     }
   end

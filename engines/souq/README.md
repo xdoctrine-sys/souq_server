@@ -12,6 +12,13 @@ Read once by the engine initializer at boot, without any database write:
 | `SOUQ_SOCIAL_FEED_ENABLED`  | `true`  | `true` or `false`                                                               |
 | `SOUQ_FEDERATION_ENABLED`   | `true`  | `true` or `false` (F1/F2)                                                       |
 | `SOUQ_FEDERATION_NAMESPACE` | unset   | https URL ending with `#` or `/`; unset means `https://<LOCAL_DOMAIN>/ns/souq#` |
+| `SOUQ_LISTING_TTL_DAYS`     | `60`    | Whole number of days between 1 and 3650                                         |
+
+A listing is on sale for `SOUQ_LISTING_TTL_DAYS` days. No job expires it: past
+`expires_at`, an `active` or `reserved` listing reads as `expired` and leaves
+the search. Its seller renews it with `POST /api/v1/souq/listings/:id/renew`
+and reads all their listings, `expired` and `hidden` included, with
+`GET /api/v1/souq/accounts/:id/listings?state[]=...`.
 
 Supported currency exponents: QAR, SAR, AED = 2; KWD, BHD, OMR = 3.
 Unknown currencies, empty entries and invalid configuration abort boot.
