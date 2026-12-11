@@ -1,0 +1,426 @@
+# Demo listings for SUQ (rake souq:demo:create / souq:demo:purge).
+#
+# Every status created from this file is posted through the "SUQ demo data"
+# OAuth application, and the demo sellers below all have an e-mail address on
+# demo.suq.invalid: souq:demo:purge removes exactly those, nothing else.
+#
+# seller: one of the keys under `sellers`, or `owner` for the account named by
+# OWNER=<username> (used to try "My listings": states, expiry, renewal).
+# photos: file names under db/demo/photos.
+# state / expires_in_days: optional, to show the other listing states.
+
+sellers:
+  showroom:
+    username: demo_doha_motors
+    display_name: Doha Motors
+    note: 'Showroom in Al Sadd · معرض سيارات في السد — SUQ demo account / حساب تجريبي'
+    avatar: avatar_showroom.jpg
+  agency:
+    username: demo_pearl_homes
+    display_name: Pearl Homes Realty
+    note: 'Real estate agency · وكالة عقارية — SUQ demo account / حساب تجريبي'
+    avatar: avatar_agency.jpg
+  private:
+    username: demo_abu_khalid
+    display_name: أبو خالد
+    note: 'بائع خاص في الريان — SUQ demo account / حساب تجريبي'
+    avatar: avatar_private.jpg
+
+listings:
+  # ── Vehicles ────────────────────────────────────────────────────────────
+  - seller: showroom
+    category: vehicles__cars__toyota
+    language: en
+    title: Toyota Land Cruiser VXR 2022, full option
+    text: Single owner, agency maintained, full service history. Warranty until 2027. Test drive at our Al Sadd showroom.
+    price_mode: negotiable
+    price: '289000'
+    location: doha__al_sadd
+    attributes:
+      {
+        year: 2022,
+        mileage_km: 48000,
+        condition: used,
+        transmission: automatic,
+        fuel: petrol,
+        body_type: suv,
+        cylinders: cyl_8,
+        color: white,
+        model: VXR,
+      }
+    photos: [car_suv_white.jpg, car_interior.jpg]
+  - seller: showroom
+    category: vehicles__cars__lexus
+    language: ar
+    title: لكزس ES 350 موديل 2024 جديدة
+    text: سيارة جديدة بالكامل، ضمان الوكالة ٥ سنوات. تمويل بنكي متاح. زورونا في المعرض.
+    price_mode: fixed
+    price: '198500'
+    location: doha__al_sadd
+    attributes:
+      {
+        year: 2024,
+        mileage_km: 0,
+        condition: new,
+        transmission: automatic,
+        fuel: hybrid,
+        body_type: sedan,
+        color: black,
+      }
+    photos: [car_sedan_black.jpg]
+  - seller: private
+    category: vehicles__cars__nissan
+    language: ar
+    title: نيسان باترول ٢٠١٨ نظيفة جداً
+    text: السيارة نظيفة ومستعملة بعناية، تم تغيير الإطارات حديثاً. السعر قابل للتفاوض البسيط.
+    price_mode: negotiable
+    price: '112000'
+    location: al_rayyan__al_gharafa
+    attributes:
+      {
+        year: 2018,
+        mileage_km: 135000,
+        condition: used,
+        transmission: automatic,
+        fuel: petrol,
+        body_type: suv,
+        color: silver,
+      }
+    photos: [car_suv_silver.jpg]
+  - seller: showroom
+    category: vehicles__car_rentals__nissan
+    language: en
+    title: Nissan Sunny for monthly rent, insurance included
+    text: Monthly rental with full insurance and free maintenance. Delivery anywhere in Doha.
+    price_mode: fixed
+    price: '1800'
+    price_period: month
+    location: doha__al_sadd
+    attributes: { year: 2024, transmission: automatic, body_type: sedan }
+    photos: [car_sedan_white.jpg]
+  - seller: private
+    category: vehicles__car_plates__4_digits
+    language: ar
+    title: رقم لوحة رباعي مميز ٧٧٧٧
+    text: رقم مميز للبيع، التنازل في المرور. السعر عند التواصل.
+    price_mode: on_request
+    location: al_rayyan__al_gharafa
+    photos: [plate.jpg]
+
+  # ── Real estate ─────────────────────────────────────────────────────────
+  - seller: agency
+    category: real_estate__residential_properties_for_rent__apartments
+    language: en
+    title: 2 BR sea view apartment in The Pearl, fully furnished
+    text: Bright 2 bedroom apartment on Porto Arabia, balcony with marina view, gym and pool. Water and electricity included. No commission.
+    price_mode: fixed
+    price: '11500'
+    price_period: month
+    location: doha__the_pearl
+    attributes:
+      {
+        bedrooms: 2,
+        bathrooms: 3,
+        area_sqm: '135',
+        furnishing: furnished,
+        bills_included: true,
+      }
+    photos: [apartment_living.jpg, apartment_view.jpg, apartment_bedroom.jpg]
+  - seller: agency
+    category: real_estate__residential_properties_for_sale__villas
+    language: ar
+    title: فيلا مستقلة للبيع في لوسيل ٦ غرف
+    text: فيلا حديثة البناء، ٦ غرف نوم مع حمامات، مجلس رجال ونساء، حديقة ومسبح خاص. الصك جاهز.
+    price_mode: negotiable
+    price: '6500000'
+    location: al_daayen__lusail
+    attributes:
+      { bedrooms: 6, bathrooms: 7, area_sqm: '750', furnishing: unfurnished }
+    photos: [villa_outside.jpg, villa_pool.jpg]
+  - seller: agency
+    category: real_estate__commercial_properties_for_rent__commercial_shops
+    language: en
+    title: Shop for rent on Salwa Road, 80 m²
+    text: Ground floor shop with parking, ideal for a café or a pharmacy. Two months free.
+    price_mode: fixed
+    price: '14000'
+    price_period: month
+    location: doha__al_sadd
+    attributes: { area_sqm: '80', furnishing: unfurnished }
+    photos: [shop.jpg]
+  - seller: agency
+    category: real_estate__lands__residential_land
+    language: ar
+    title: أرض سكنية في الوكرة ٨٠٠ متر
+    text: أرض على شارعين، قريبة من الخدمات والمدارس. مناسبة لبناء فيلتين.
+    price_mode: fixed
+    price: '1450000'
+    location: al_wakrah__al_wakrah
+    attributes: { area_sqm: '800' }
+    photos: [land.jpg]
+
+  # ── Electronics ─────────────────────────────────────────────────────────
+  - seller: private
+    category: electronics__mobiles__iphone
+    language: en
+    title: iPhone 16 Pro Max 256 GB, like new
+    text: Desert titanium, battery 98%, with box and Apple Care until March. Pick up in Al Gharafa.
+    price_mode: negotiable
+    price: '3900'
+    location: al_rayyan__al_gharafa
+    attributes: { condition: used, storage_gb: gb_256 }
+    photos: [phone.jpg]
+  - seller: private
+    category: electronics__electronic_games__playstation_devices
+    language: ar
+    title: بلايستيشن ٥ مع يدين و٣ ألعاب
+    text: الجهاز بحالة ممتازة، استعمال خفيف. معه يدين أصليتين وثلاث ألعاب.
+    price_mode: fixed
+    price: '1450'
+    location: al_rayyan__al_gharafa
+    attributes: { condition: used }
+    photos: [console.jpg]
+  - seller: showroom
+    category: electronics__electronics__laptops
+    language: en
+    title: MacBook Air M3 13", new in box
+    text: Sealed, Qatar warranty. 16 GB / 512 GB, midnight colour.
+    price_mode: fixed
+    price: '4599.50'
+    location: doha__al_sadd
+    attributes: { condition: new }
+    photos: [laptop.jpg]
+
+  # ── Services ────────────────────────────────────────────────────────────
+  - seller: private
+    category: services__air_conditioner__carrier
+    language: ar
+    title: صيانة وتنظيف مكيفات سبليت
+    text: تنظيف وصيانة جميع أنواع المكيفات، تعبئة فريون، خدمة سريعة في جميع مناطق قطر.
+    price_mode: fixed
+    price: '150'
+    location: al_rayyan__al_gharafa
+    photos: [ac_service.jpg]
+  - seller: agency
+    category: services__furniture_moving__move_inside_qatar
+    language: en
+    title: House moving inside Qatar, packing included
+    text: Professional team, covered truck, dismantling and assembly of furniture. Call for a free visit.
+    price_mode: on_request
+    location: doha__the_pearl
+    photos: [moving.jpg]
+  - seller: private
+    category: services__education__mathematics
+    language: ar
+    title: مدرس رياضيات خصوصي للمرحلة الثانوية
+    text: خبرة ١٢ سنة في المناهج القطرية والبريطانية. حصص في المنزل أو أونلاين.
+    price_mode: fixed
+    price: '200'
+    location: al_rayyan__al_gharafa
+    photos: [tutoring.jpg]
+
+  # ── Family needs ────────────────────────────────────────────────────────
+  - seller: private
+    category: family_needs__men_fashion__watches
+    language: en
+    title: Rolex Submariner Date, 2021 with papers
+    text: Full set, box and papers from the Doha boutique. Serviced last year.
+    price_mode: negotiable
+    price: '52000'
+    location: al_rayyan__al_gharafa
+    attributes: { condition: used }
+    photos: [watch.jpg]
+  - seller: private
+    category: family_needs__gifts_flowers__flowers
+    language: ar
+    title: بوكيه ورد طبيعي مع التوصيل
+    text: تنسيق ورود طبيعية للمناسبات، التوصيل في نفس اليوم داخل الدوحة.
+    price_mode: fixed
+    price: '180'
+    location: doha__al_dafna
+    photos: [flowers.jpg]
+  - seller: private
+    category: family_needs__kid_s_products__toys_games
+    language: en
+    title: Kids toys bundle, free to a good home
+    text: Building blocks, puzzles and soft toys, all clean. Pick up only.
+    price_mode: free
+    location: al_rayyan__al_gharafa
+    attributes: { condition: used }
+    photos: [toys.jpg]
+
+  # ── Jobs ────────────────────────────────────────────────────────────────
+  - seller: showroom
+    category: jobs__job_vacancies__sales_retail
+    language: en
+    title: Car sales consultant wanted, Arabic and English
+    text: Doha Motors is hiring a sales consultant. Valid Qatari driving licence required. Salary plus commission.
+    price_mode: fixed
+    price: '8000'
+    price_period: month
+    location: doha__al_sadd
+    attributes: { job_type: full_time, experience_years: 2 }
+    photos: [job.jpg]
+  - seller: private
+    category: jobs__job_seekers__accounting_finance
+    language: ar
+    title: محاسب بخبرة ٥ سنوات يبحث عن عمل
+    text: خبرة في المحاسبة والضرائب وبرامج SAP و QuickBooks. إقامة قابلة للتحويل.
+    price_mode: none
+    location: al_rayyan__al_gharafa
+    attributes: { job_type: full_time, experience_years: 5 }
+    photos: [cv.jpg]
+
+  # ── Sport & fitness ─────────────────────────────────────────────────────
+  - seller: private
+    category: sport_fitness__scooter_bicycle__bicycle
+    language: en
+    title: Trek road bike, size M, carbon frame
+    text: Used for one season at Al Bidda park. Shimano 105 groupset.
+    price_mode: negotiable
+    price: '2800'
+    location: doha__al_dafna
+    attributes: { condition: used }
+    photos: [bicycle.jpg]
+  - seller: showroom
+    category: sport_fitness__sports_fitness__gym_memberships
+    language: ar
+    title: اشتراك نادي رياضي ٦ أشهر للتنازل
+    text: اشتراك ساري حتى يونيو، يشمل المسبح والساونا. التنازل باسمك مباشرة.
+    price_mode: fixed
+    price: '1200'
+    location: doha__west_bay
+    attributes: { condition: new }
+    photos: [gym.jpg]
+
+  # ── Travel & trips ──────────────────────────────────────────────────────
+  - seller: private
+    category: travel_trips__trips_camping__tents
+    language: ar
+    title: خيمة بر كبيرة مع فرش كامل
+    text: خيمة ٦×٤ مع سجاد ومساند، استعملت موسماً واحداً في سيلين.
+    price_mode: negotiable
+    price: '2300'
+    location: al_wakrah__mesaieed
+    photos: [tent.jpg]
+  - seller: agency
+    category: travel_trips__tourism__internal_tourism
+    language: en
+    title: Inland sea desert safari, half day
+    text: Dune bashing, camel ride and sunset at Khor Al Adaid. Price per car, up to 4 people.
+    price_mode: fixed
+    price: '650'
+    location: al_wakrah__mesaieed
+    photos: [desert.jpg]
+
+  # ── Mobile numbers ──────────────────────────────────────────────────────
+  - seller: private
+    category: mobile_numbers__mobile_numbers__ooredoo
+    language: ar
+    title: رقم أوريدو مميز ٥٥٥٥ ١٢٣٤
+    text: رقم مميز للبيع مع التنازل في الفرع.
+    price_mode: fixed
+    price: '9500'
+    location: al_rayyan__al_gharafa
+    photos: [sim.jpg]
+  - seller: showroom
+    category: mobile_numbers__mobile_numbers__vodafone
+    language: en
+    title: Vodafone golden number 3000 7000
+    text: Easy to remember number, transfer at any Vodafone shop.
+    price_mode: on_request
+    location: doha__al_sadd
+    photos: [sim.jpg]
+
+  # ── Animals & birds ─────────────────────────────────────────────────────
+  - seller: private
+    category: animals_birds__horses_sheep_camels__camels
+    language: ar
+    title: ناقة مجاهيم للبيع عمرها ٤ سنوات
+    text: ناقة سليمة وبصحة ممتازة، موجودة في عزبة الشحانية.
+    price_mode: negotiable
+    price: '35000'
+    location: al_sheehaniya__al_sheehaniya
+    attributes: { gender: female }
+    photos: [camel.jpg]
+  - seller: private
+    category: animals_birds__other_animals__cats
+    language: en
+    title: Persian kittens, vaccinated
+    text: Two months old, litter trained, vaccinated with a passport.
+    price_mode: fixed
+    price: '800'
+    location: doha__al_dafna
+    photos: [cat.jpg]
+
+  # ── Others ──────────────────────────────────────────────────────────────
+  - seller: private
+    category: others__special_currencies__old_islamic_coins
+    language: ar
+    title: مجموعة عملات إسلامية قديمة
+    text: ١٢ قطعة فضية من العهد العباسي، مع شهادة تقييم.
+    price_mode: on_request
+    location: doha__al_dafna
+    photos: [coins.jpg]
+  - seller: agency
+    category: others__others__books_stationery
+    language: en
+    title: University books, engineering year 1
+    text: Calculus, physics and chemistry textbooks in good condition. Free for students.
+    price_mode: free
+    location: al_rayyan__education_city
+    photos: [books.jpg]
+
+  # ── On the OWNER account, to try "My listings" ──────────────────────────
+  - seller: owner
+    category: vehicles__cars__mercedes
+    language: en
+    title: Mercedes G 63 AMG 2021, expires in 5 days
+    text: Demo listing close to its end date, to see the renewal reminder.
+    price_mode: negotiable
+    price: '620000'
+    location: doha__west_bay
+    attributes:
+      {
+        year: 2021,
+        mileage_km: 39000,
+        condition: used,
+        transmission: automatic,
+        fuel: petrol,
+        body_type: suv,
+        color: black,
+      }
+    photos: [car_suv_black.jpg]
+    expires_in_days: 5
+  - seller: owner
+    category: electronics__mobiles__samsung
+    language: ar
+    title: سامسونج S25 ألترا محجوز
+    text: إعلان تجريبي في حالة محجوز.
+    price_mode: fixed
+    price: '3500'
+    location: doha__west_bay
+    attributes: { condition: new, storage_gb: gb_512 }
+    photos: [phone.jpg]
+    state: reserved
+  - seller: owner
+    category: real_estate__furniture__sofas_chairs
+    language: en
+    title: L-shaped sofa, sold
+    text: Demo listing in the sold state.
+    price_mode: fixed
+    price: '1300'
+    location: doha__west_bay
+    photos: [sofa.jpg]
+    state: sold
+  - seller: owner
+    category: sport_fitness__sports_fitness__fitness_equipment
+    language: ar
+    title: جهاز مشي كهربائي، إعلان منتهي
+    text: إعلان تجريبي انتهت مدته، جرّب زر التجديد.
+    price_mode: negotiable
+    price: '1700'
+    location: doha__west_bay
+    attributes: { condition: used }
+    photos: [treadmill.jpg]
+    expires_in_days: -3
