@@ -51,9 +51,11 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
     expect(account.columns).to eq(%w(account_id published_at))
     expect(account.orders).to eq('published_at' => :desc)
     expect(indexes.fetch('index_souq_listings_on_location_id').columns).to eq(['location_id'])
-    hidden = indexes.fetch('index_souq_listings_hidden')
-    expect(hidden.columns).to eq(['status_id'])
-    expect(hidden.where).to eq('(state = 4)')
+  end
+
+  it 'indexes the hidden listings alone, for the timeline filter (TR-04.1)' do
+    hidden = connection.indexes('souq_listings').find { |index| index.name == 'index_souq_listings_hidden' }
+    expect(hidden).to have_attributes(columns: ['status_id'], where: '(state = 4)')
   end
 
   it 'has the sort-key indexes of the search (T12)' do
