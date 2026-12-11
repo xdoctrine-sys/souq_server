@@ -26,6 +26,9 @@ RSpec.describe Souq::Configuration do
     { 'SOUQ_ALLOWED_CURRENCIES' => 'USD' },
     { 'SOUQ_DEFAULT_CURRENCY' => 'KWD' },
     { 'SOUQ_SOCIAL_FEED_ENABLED' => 'yes' },
+    { 'SOUQ_FEDERATION_ENABLED' => 'no' },
+    { 'SOUQ_FEDERATION_NAMESPACE' => 'http://suq.example/ns#' },
+    { 'SOUQ_FEDERATION_NAMESPACE' => 'https://suq.example/ns' },
   ].each do |environment|
     it "refuses invalid configuration #{environment}" do
       expect { described_class.new(environment) }.to raise_error(ArgumentError)
@@ -35,6 +38,12 @@ RSpec.describe Souq::Configuration do
   it 'turns the Discussions feed on by default and off with SOUQ_SOCIAL_FEED_ENABLED=false' do
     expect(described_class.new({}).social_feed_enabled).to be(true)
     expect(described_class.new('SOUQ_SOCIAL_FEED_ENABLED' => 'false').social_feed_enabled).to be(false)
+  end
+
+  it 'turns federation on by default with an optional fixed namespace' do
+    expect(described_class.new({})).to have_attributes(federation_enabled: true, federation_namespace: nil)
+    expect(described_class.new('SOUQ_FEDERATION_ENABLED' => 'false').federation_enabled).to be(false)
+    expect(described_class.new('SOUQ_FEDERATION_NAMESPACE' => 'https://suq.example/ns/souq#').federation_namespace).to eq('https://suq.example/ns/souq#')
   end
 
   it 'keeps the same configuration object after boot' do

@@ -142,8 +142,11 @@ RSpec.describe 'SOUQ listing update proof', if: ENV['SOUQ_COMMIT_PROOF'] == '1',
         headers: headers
 
     expect(response).to have_http_status(200)
-    expect(observations.map(&:first)).to eq([:distribution])
+    # F1: the listing-only refresh also goes to the other servers as an Update.
+    expect(observations.map(&:first)).to eq(%i(distribution activity_pub))
     expect(observations.first[1]).to eq([listing.status_id, { 'update' => true, 'skip_notifications' => true }])
+    expect(observations.last[1]).to match([listing.status_id, { 'updated_at' => a_string_matching(/\A\d{4}-\d\d-\d\dT/) }])
+    expect(observations.map(&:last).uniq.size).to eq 1
     expect(observations.first.last).to eq(
       text: original_text,
       title: 'Refreshed proof title',
@@ -161,8 +164,11 @@ RSpec.describe 'SOUQ listing update proof', if: ENV['SOUQ_COMMIT_PROOF'] == '1',
     post "/api/v1/souq/listings/#{listing.id}/state", params: { state: 'sold' }, headers: headers
 
     expect(response).to have_http_status(200)
-    expect(observations.map(&:first)).to eq([:distribution])
+    # F1: the listing-only refresh also goes to the other servers as an Update.
+    expect(observations.map(&:first)).to eq(%i(distribution activity_pub))
     expect(observations.first[1]).to eq([listing.status_id, { 'update' => true, 'skip_notifications' => true }])
+    expect(observations.last[1]).to match([listing.status_id, { 'updated_at' => a_string_matching(/\A\d{4}-\d\d-\d\dT/) }])
+    expect(observations.map(&:last).uniq.size).to eq 1
     expect(observations.first.last).to eq(
       text: original_text,
       title: 'Proof listing title',

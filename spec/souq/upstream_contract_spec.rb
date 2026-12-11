@@ -67,4 +67,30 @@ RSpec.describe 'SOUQ upstream contracts', type: :request do
       expect(serializers.index_with { |serializer| serializer._attributes_data.keys }).to eq(before_keys)
     end
   end
+
+  # F1/F2 (design section 10): the federation extension relies on these
+  # Mastodon internals; an upstream change must fail here first.
+  describe 'ActivityPub federation contract' do
+    it 'keeps the context helper, the serializer hook and the update service signatures' do
+      expect(ContextHelper.instance_method(:serialized_context).parameters).to eq([[:req, :named_contexts_map], [:req, :context_extensions_map]])
+      expect(ActivityPub::Serializer.instance_method(:serializable_hash).parameters.map(&:last)).to eq(%i(adapter_options options adapter_instance))
+      expect(ActivityPub::ProcessStatusUpdateService.instance_method(:call).parameters).to eq([[:req, :status], [:req, :activity_json], [:req, :object_json], [:key, :request_id]])
+      expect(ActivityPub::StatusUpdateDistributionWorker.instance_method(:perform).parameters).to eq([[:req, :status_id], [:opt, :options]])
+    end
+
+    it 'extends the Note serializer, the adapter, the update service and the Status commit callbacks once' do
+      2.times { Souq::StatusExtension.apply! }
+
+      expect(ActivityPub::NoteSerializer._attributes_data.key?(:souq_listing)).to be true
+      expect(ActivityPub::NoteSerializer.ancestors.count(Souq::StatusExtension::NoteSerializerMethods)).to eq 1
+      expect(ActivityPub::Adapter.ancestors.count(Souq::StatusExtension::ActivityPubAdapterMethods)).to eq 1
+      expect(ActivityPub::ProcessStatusUpdateService.ancestors.count(Souq::StatusExtension::ProcessStatusUpdateServiceMethods)).to eq 1
+      expect(Status._commit_callbacks.count { |callback| callback.filter == :souq_fetch_remote_listing }).to eq 1
+    end
+
+    it 'passes the Update activity to ProcessStatusUpdateService from the Update handler' do
+      source = Rails.root.join('app', 'lib', 'activitypub', 'activity', 'update.rb').read
+      expect(source).to include('ActivityPub::ProcessStatusUpdateService.new.call(@status, @json, @object, request_id: @options[:request_id])')
+    end
+  end
 end

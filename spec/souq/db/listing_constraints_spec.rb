@@ -37,6 +37,7 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
     expect(indexes.keys).to match_array(%w(
                                           index_souq_listings_on_status_id index_souq_listings_category_recent index_souq_listings_category_price index_souq_listings_account_recent
                                           index_souq_listings_on_location_id index_souq_listings_on_attribute_values index_souq_listings_recent index_souq_listings_price
+                                          index_souq_listings_on_peer_id
                                         ))
     expect(indexes.fetch('index_souq_listings_on_status_id').columns).to eq(['status_id'])
     expect(indexes.fetch('index_souq_listings_on_status_id').unique).to be(true)

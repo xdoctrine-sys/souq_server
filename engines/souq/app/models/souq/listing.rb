@@ -11,13 +11,14 @@ module Souq
     belongs_to :account, class_name: '::Account'
     belongs_to :category, optional: true
     belongs_to :location, optional: true
+    belongs_to :peer, optional: true, inverse_of: :listings
 
     validates :status_id, uniqueness: true
     validates :title, presence: true, length: { in: 1..140 }
     validates :category_code, :published_at, presence: true
     validates :local, inclusion: { in: [true, false] }
     validates :price_minor, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 9_223_372_036_854_775_807 }, allow_nil: true
-    validates :currency, inclusion: { in: ->(_) { Souq.configuration.allowed_currencies } }, allow_nil: true
+    validate :accepted_currency
     validate :object_attributes
     validate :consistent_price
     validate :consistent_status
@@ -43,11 +44,21 @@ module Souq
       errors.add(:price_period, 'must be once without a priced mode') unless priced || price_period_once?
     end
 
+    # A local listing uses the currencies of this server; a remote listing (F2)
+    # keeps the currency of its country, among the supported ones.
+    def accepted_currency
+      return if currency.nil?
+
+      accepted = local == false ? Configuration::EXPONENTS.keys : Souq.configuration.allowed_currencies
+      errors.add(:currency, 'is not included in the list') unless accepted.include?(currency)
+    end
+
     def consistent_status
       return unless status
 
-      errors.add(:status, 'must be local') unless status.local?
       errors.add(:local, 'must match the status') unless local == status.local?
+      errors.add(:peer, 'must be set for a remote listing only') if local == peer_id.present?
+      errors.add(:remote_location, 'must be absent on a local listing') if local && !remote_location.nil?
       errors.add(:status, 'must be public or unlisted') unless status.public_visibility? || status.unlisted_visibility?
       errors.add(:status, 'must not be a reblog') if status.reblog?
       errors.add(:account, 'must own the status') unless account_id == status.account_id

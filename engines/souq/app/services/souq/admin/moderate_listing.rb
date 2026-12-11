@@ -24,7 +24,7 @@ module Souq
           { listing: row, changed: true }
         end
         # Refresh the cards already displayed, after the commit, silently.
-        DistributionWorker.perform_async(result[:listing].status_id, { 'update' => true, 'skip_notifications' => true }) if result[:changed]
+        Souq::Federation.refresh!(result[:listing].status_id) if result[:changed]
         result
       end
     end

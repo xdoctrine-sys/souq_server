@@ -20,6 +20,7 @@ module Souq
     # list when that account blocks the viewer.
     class Listings
       SORTS = %w(newest price_asc price_desc).freeze
+      SCOPES = %w(local gulf).freeze
       STATES = %w(active reserved sold).freeze
       DEFAULT_LIMIT = 20
       MAX_LIMIT = 40
@@ -82,6 +83,7 @@ module Souq
         @sort = parse_sort
         @limit = parse_limit
         @position = parse_position
+        @origin = parse_origin
         {
           category_ids: parse_categories,
           location_ids: parse_location,
@@ -145,6 +147,21 @@ module Souq
         id = max_id.to_i
         published_at = Souq::Listing.where(status_id: id).pick(:published_at) || Time.at(Rational(id >> 16, 1000)).utc
         [published_at, id]
+      end
+
+      # `scope=local` (default): this server's listings only. `scope=gulf` adds
+      # the listings read from active peers (F2, design section 10.3), with a
+      # known category only; `country=KW` narrows it to one country. The
+      # listings of one seller are never narrowed: they belong to one server.
+      def parse_origin
+        scope = @params.fetch('scope', 'local')
+        country = @params['country']
+        return error(:scope, "must be one of #{SCOPES.join(', ')}") && { scope: 'local' } unless SCOPES.include?(scope)
+        return { scope: scope } if country.blank?
+        return error(:country, 'requires scope=gulf') && { scope: scope } unless scope == 'gulf'
+        return error(:country, 'must be an ISO 3166-1 alpha-2 code') && { scope: scope } unless country.is_a?(String) && /\A[A-Z]{2}\z/.match?(country)
+
+        { scope: scope, country: country }
       end
 
       def parse_categories
@@ -228,7 +245,8 @@ module Souq
       # amounts of two currencies would be meaningless.
       def parse_price
         currency = @params.fetch('currency', Souq.configuration.default_currency)
-        return error(:currency, 'is not accepted on this server') && nil unless Souq.configuration.allowed_currencies.include?(currency)
+        accepted = @origin[:scope] == 'gulf' ? Configuration::EXPONENTS.keys : Souq.configuration.allowed_currencies
+        return error(:currency, 'is not accepted on this server') && nil unless accepted.include?(currency)
 
         min = price_bound(:price_min, currency)
         max = price_bound(:price_max, currency)
@@ -283,7 +301,19 @@ module Souq
           .joins(:status, :account)
           .where(statuses: { deleted_at: nil, visibility: visibilities })
           .where('souq_listings.expires_at IS NULL OR souq_listings.expires_at > ?', Time.current)
-        @account ? scope.where(souq_listings: { account_id: @account.id }) : public_filters(scope)
+        @account ? scope.where(souq_listings: { account_id: @account.id }) : origin_filter(public_filters(scope))
+      end
+
+      def origin_filter(scope)
+        return scope.where(souq_listings: { local: true }) if @origin[:scope] == 'local'
+
+        scope = scope.where.not(souq_listings: { category_id: nil })
+        country = @origin[:country]
+        peers = Souq::Peer.active
+        return scope.where(souq_listings: { local: true }).or(scope.where(souq_listings: { peer_id: peers.select(:id) })) if country.nil?
+
+        from_peers = scope.where(souq_listings: { peer_id: peers.where(country_code: country).select(:id) })
+        country == Souq.configuration.country_code ? scope.where(souq_listings: { local: true }).or(from_peers) : from_peers
       end
 
       def visibilities

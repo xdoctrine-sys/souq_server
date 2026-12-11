@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1303,10 +1303,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
     t.datetime "expires_at"
     t.boolean "local", null: false
     t.bigint "location_id"
+    t.bigint "peer_id"
     t.bigint "price_minor"
     t.integer "price_mode", null: false
     t.integer "price_period", default: 0, null: false
     t.datetime "published_at", null: false
+    t.jsonb "remote_location"
     t.integer "remote_payload_version"
     t.integer "sale_mode", default: 0, null: false
     t.datetime "sold_at"
@@ -1319,6 +1321,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
     t.index ["category_id", "state", "price_minor", "status_id"], name: "index_souq_listings_category_price", where: "(price_minor IS NOT NULL)"
     t.index ["category_id", "state", "published_at"], name: "index_souq_listings_category_recent", order: { published_at: :desc }
     t.index ["location_id"], name: "index_souq_listings_on_location_id"
+    t.index ["peer_id"], name: "index_souq_listings_on_peer_id", where: "(peer_id IS NOT NULL)"
     t.index ["price_minor", "status_id"], name: "index_souq_listings_price", where: "(price_minor IS NOT NULL)"
     t.index ["published_at", "status_id"], name: "index_souq_listings_recent", order: :desc
     t.index ["status_id"], name: "index_souq_listings_on_status_id", unique: true
@@ -1326,10 +1329,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
     t.check_constraint "char_length(title::text) >= 1 AND char_length(title::text) <= 140", name: "souq_listing_title"
     t.check_constraint "currency IS NULL OR currency::text ~ '^[A-Z]{3}$'::text", name: "souq_listing_currency"
     t.check_constraint "jsonb_typeof(attribute_values) = 'object'::text", name: "souq_listing_attribute_object"
+    t.check_constraint "local AND peer_id IS NULL AND remote_location IS NULL OR NOT local AND peer_id IS NOT NULL", name: "souq_listing_origin"
     t.check_constraint "price_minor IS NULL OR price_minor > 0", name: "souq_listing_positive_price"
     t.check_constraint "price_mode >= 0 AND price_mode <= 4", name: "souq_listing_price_mode"
     t.check_constraint "price_period = 0 OR (price_mode = ANY (ARRAY[0, 1]))", name: "souq_listing_period_consistency"
     t.check_constraint "price_period >= 0 AND price_period <= 4", name: "souq_listing_price_period"
+    t.check_constraint "remote_location IS NULL OR jsonb_typeof(remote_location) = 'object'::text", name: "souq_listing_remote_location_object"
     t.check_constraint "sale_mode >= 0 AND sale_mode <= 1", name: "souq_listing_sale_mode"
     t.check_constraint "state >= 0 AND state <= 4", name: "souq_listing_state"
   end
@@ -1384,6 +1389,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
     t.integer "position", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_souq_markets_on_code", unique: true
+  end
+
+  create_table "souq_peers", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "country_code", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.string "currency", limit: 3, null: false
+    t.string "domain", null: false
+    t.datetime "updated_at", null: false
+    t.index ["domain"], name: "index_souq_peers_on_domain", unique: true
+    t.check_constraint "country_code ~ '^[A-Z]{2}$'::text", name: "souq_peer_country_code"
+    t.check_constraint "currency ~ '^[A-Z]{3}$'::text", name: "souq_peer_currency"
+    t.check_constraint "domain::text = lower(domain::text) AND char_length(domain::text) >= 1 AND char_length(domain::text) <= 253", name: "souq_peer_domain"
   end
 
   create_table "souq_settings", force: :cascade do |t|
@@ -1821,6 +1839,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200001) do
   add_foreign_key "souq_listings", "accounts", on_delete: :cascade
   add_foreign_key "souq_listings", "souq_categories", column: "category_id", on_delete: :restrict
   add_foreign_key "souq_listings", "souq_locations", column: "location_id", on_delete: :restrict
+  add_foreign_key "souq_listings", "souq_peers", column: "peer_id", on_delete: :cascade
   add_foreign_key "souq_listings", "statuses", on_delete: :cascade
   add_foreign_key "souq_locations", "souq_locations", column: "parent_id", on_delete: :restrict
   add_foreign_key "souq_market_categories", "souq_categories", column: "category_id", on_delete: :cascade
