@@ -26,12 +26,13 @@ RSpec.describe Souq::REST::ListingSerializer do # rubocop:disable RSpec/SpecFile
       'location' => nil,
       'attributes' => [],
       'state' => 'active',
+      'expires_at' => nil,
       'taxonomy_version' => version
     )
   end
 
   it 'exposes only snake_case keys' do
-    expect(json.keys).to eq(%w(id title category price location attributes state taxonomy_version))
+    expect(json.keys).to eq(%w(id title category price location attributes state expires_at taxonomy_version))
     expect(json.fetch('price').keys).to eq(%w(mode amount minor currency period))
     expect(json.fetch('category').keys).to eq(%w(code name_en name_ar path))
   end

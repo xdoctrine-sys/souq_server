@@ -9,6 +9,13 @@ Read once by the engine initializer at boot, without any database write:
 | `SOUQ_COUNTRY_CODE`       | `QA`    | Two uppercase ASCII letters (ISO alpha-2 format)             |
 | `SOUQ_DEFAULT_CURRENCY`   | `QAR`   | Must belong to the allowed list                              |
 | `SOUQ_ALLOWED_CURRENCIES` | `QAR`   | Nonempty comma-separated supported codes, whitespace trimmed |
+| `SOUQ_LISTING_TTL_DAYS`   | `60`    | Whole number of days between 1 and 3650                      |
+
+A listing is on sale for `SOUQ_LISTING_TTL_DAYS` days. No job expires it: past
+`expires_at`, an `active` or `reserved` listing reads as `expired` and leaves
+the search. Its seller renews it with `POST /api/v1/souq/listings/:id/renew`
+and reads all their listings, `expired` and `hidden` included, with
+`GET /api/v1/souq/accounts/:id/listings?state[]=...`.
 
 Supported currency exponents: QAR, SAR, AED = 2; KWD, BHD, OMR = 3.
 Unknown currencies, empty entries and invalid configuration abort boot.

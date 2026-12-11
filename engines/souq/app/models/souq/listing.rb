@@ -7,6 +7,17 @@ module Souq
     enum :sale_mode, { classified: 0, auction: 1 }, prefix: true, validate: true
     enum :state, { active: 0, reserved: 1, sold: 2, expired: 3, hidden: 4 }, prefix: true, validate: true
 
+    # States in which a listing is on sale, and therefore able to run out.
+    EXPIRING_STATES = %w(active reserved).freeze
+
+    # The state a reader is shown, as SQL: a listing still on sale whose
+    # `expires_at` has passed reads as `expired` without any write. `sold`
+    # and `hidden` never turn into `expired`.
+    EFFECTIVE_STATE_SQL = <<~SQL.squish.freeze
+      CASE WHEN souq_listings.state IN (0, 1) AND souq_listings.expires_at IS NOT NULL AND souq_listings.expires_at <= :now
+      THEN 3 ELSE souq_listings.state END
+    SQL
+
     belongs_to :status, class_name: '::Status'
     belongs_to :account, class_name: '::Account'
     belongs_to :category, optional: true
@@ -22,6 +33,19 @@ module Souq
     validate :consistent_price
     validate :consistent_status
     validate :local_category, on: :create
+
+    scope :with_effective_state, lambda { |names, now: Time.current|
+      where("#{EFFECTIVE_STATE_SQL} IN (:states)", now: now, states: Array(names).map { |name| states.fetch(name.to_s) })
+    }
+
+    # No job flips a listing to `expired`: the date decides, at read time.
+    def lapsed?(now = Time.current)
+      EXPIRING_STATES.include?(state) && expires_at.present? && expires_at <= now
+    end
+
+    def effective_state(now = Time.current)
+      lapsed?(now) ? 'expired' : state
+    end
 
     private
 

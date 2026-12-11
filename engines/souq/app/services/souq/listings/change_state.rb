@@ -69,7 +69,7 @@ module Souq
       def validate!
         raise ValidationError, { 'listing.state' => ["must be one of #{OWNER_STATES.join(', ')}"] } unless OWNER_STATES.include?(@state)
 
-        return unless LOCKED_STATES.include?(@listing.state)
+        return unless LOCKED_STATES.include?(@listing.effective_state)
 
         raise ValidationError, { 'listing.state' => ['cannot be changed by the owner'] }
       end

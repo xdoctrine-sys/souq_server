@@ -28,7 +28,8 @@ module Souq
           location: draft[:location],
           attribute_values: draft[:attribute_values] || {},
           state: :active,
-          published_at: status.created_at
+          published_at: status.created_at,
+          expires_at: status.created_at + Souq.configuration.listing_ttl_days.days
         )
       end
 

@@ -26,6 +26,9 @@ RSpec.describe Souq::Configuration do
     { 'SOUQ_ALLOWED_CURRENCIES' => 'USD' },
     { 'SOUQ_DEFAULT_CURRENCY' => 'KWD' },
     { 'SOUQ_SOCIAL_FEED_ENABLED' => 'yes' },
+    { 'SOUQ_LISTING_TTL_DAYS' => '0' },
+    { 'SOUQ_LISTING_TTL_DAYS' => '1.5' },
+    { 'SOUQ_LISTING_TTL_DAYS' => '3651' },
   ].each do |environment|
     it "refuses invalid configuration #{environment}" do
       expect { described_class.new(environment) }.to raise_error(ArgumentError)
@@ -35,6 +38,11 @@ RSpec.describe Souq::Configuration do
   it 'turns the Discussions feed on by default and off with SOUQ_SOCIAL_FEED_ENABLED=false' do
     expect(described_class.new({}).social_feed_enabled).to be(true)
     expect(described_class.new('SOUQ_SOCIAL_FEED_ENABLED' => 'false').social_feed_enabled).to be(false)
+  end
+
+  it 'keeps a listing on sale for 60 days unless SOUQ_LISTING_TTL_DAYS says otherwise' do
+    expect(described_class.new({}).listing_ttl_days).to eq(60)
+    expect(described_class.new('SOUQ_LISTING_TTL_DAYS' => '30').listing_ttl_days).to eq(30)
   end
 
   it 'keeps the same configuration object after boot' do

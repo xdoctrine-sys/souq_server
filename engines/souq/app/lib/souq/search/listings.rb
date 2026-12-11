@@ -14,13 +14,17 @@ module Souq
     # Visibility follows Mastodon's public timeline (PublicFeed): kept public
     # statuses of accounts that are neither suspended nor silenced, minus what
     # the signed-in viewer blocked, muted or domain-blocked, through the same
-    # Account helpers. A hidden (moderated) listing is never in any state the
-    # search accepts. The listings of one seller also include `unlisted`
-    # statuses, like the account statuses API; the controller answers an empty
-    # list when that account blocks the viewer.
+    # Account helpers. A hidden (moderated) listing and a listing past its
+    # date are never in any state the search accepts. The listings of one
+    # seller also include `unlisted` statuses, like the account statuses API;
+    # the controller answers an empty list when that account blocks the
+    # viewer. Only the seller reads their own `expired` and `hidden` listings
+    # there (`state[]=expired`, `state[]=hidden`).
     class Listings
       SORTS = %w(newest price_asc price_desc).freeze
       STATES = %w(active reserved sold).freeze
+      # What a seller also reads in their own listings, and nobody else.
+      OWNER_STATES = %w(expired hidden).freeze
       DEFAULT_LIMIT = 20
       MAX_LIMIT = 40
       ZERO = /\A0+(\.0+)?\z/
@@ -207,8 +211,9 @@ module Souq
       def parse_states
         states = Array(@params.fetch('state', 'active'))
         states += ['reserved'] if @params['include_reserved'] == 'true'
-        unknown = states - STATES
-        error(:state, "must be one of #{STATES.join(', ')}") if unknown.any? || states.empty? || !states.all?(String)
+        allowed = owner? ? STATES + OWNER_STATES : STATES
+        unknown = states - allowed
+        error(:state, "must be one of #{allowed.join(', ')}") if unknown.any? || states.empty? || !states.all?(String)
         states.uniq
       end
 
@@ -269,7 +274,7 @@ module Souq
       # --- query ------------------------------------------------------------
 
       def relation(conditions)
-        scope = base_scope.where(souq_listings: { state: conditions[:states] })
+        scope = state_scope(conditions[:states])
         scope = scope.where(souq_listings: { category_id: conditions[:category_ids] }) if conditions[:category_ids]
         scope = scope.where(souq_listings: { location_id: conditions[:location_ids] }) if conditions[:location_ids]
         scope = scope.where(souq_listings: { price_mode: conditions[:price_modes] }) if conditions[:price_modes]
@@ -282,8 +287,22 @@ module Souq
         scope = Souq::Listing
           .joins(:status, :account)
           .where(statuses: { deleted_at: nil, visibility: visibilities })
-          .where('souq_listings.expires_at IS NULL OR souq_listings.expires_at > ?', Time.current)
         @account ? scope.where(souq_listings: { account_id: @account.id }) : public_filters(scope)
+      end
+
+      # Everybody else never reads a listing past its date, whatever its
+      # state. The seller reads all of their own listings by the state shown
+      # on the card: one that ran out is `expired`, a sold one stays `sold`.
+      def state_scope(states)
+        return base_scope.with_effective_state(states) if owner?
+
+        base_scope
+          .where(souq_listings: { state: states })
+          .where('souq_listings.expires_at IS NULL OR souq_listings.expires_at > ?', Time.current)
+      end
+
+      def owner?
+        @account.present? && @viewer.present? && @viewer.id == @account.id
       end
 
       def visibilities

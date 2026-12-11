@@ -18,6 +18,7 @@ Souq::Engine.routes.draw do
   get '/api/v1/souq/listings/:id', to: 'api/v1/listings#show'
   put '/api/v1/souq/listings/:id', to: 'api/v1/listings#update'
   post '/api/v1/souq/listings/:id/state', to: 'api/v1/listings#state'
+  post '/api/v1/souq/listings/:id/renew', to: 'api/v1/listings#renew'
   get '/api/v1/souq/accounts/:account_id/listings', to: 'api/v1/account_listings#index'
 
   # Admin pages (design section 6.5), inside Mastodon's admin layout.

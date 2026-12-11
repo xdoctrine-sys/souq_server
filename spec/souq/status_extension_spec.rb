@@ -46,6 +46,7 @@ RSpec.describe 'SOUQ status extension', type: :request do
       'location' => nil,
       'attributes' => [],
       'state' => 'active',
+      'expires_at' => nil,
       'taxonomy_version' => version,
     }
   end
