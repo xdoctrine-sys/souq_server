@@ -111,6 +111,9 @@ module Souq
         bypass_registration_checks: true,
         account_attributes: { username: spec['username'], display_name: spec['display_name'], note: spec['note'] }
       )
+      # demo.suq.invalid has no MX record on purpose: production checks the
+      # e-mail domain (EmailMxValidator), so skip that check for this user only.
+      user.define_singleton_method(:validate_email_dns?) { false }
       user.save!
       account = user.account
       if spec['avatar']

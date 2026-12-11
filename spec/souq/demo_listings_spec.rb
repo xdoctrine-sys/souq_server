@@ -37,6 +37,17 @@ RSpec.describe Souq::DemoListings do
     expect(Souq::Listing.where.not(price_period: :once).pluck(:price_period)).to include('month')
   end
 
+  it 'creates the sellers when the e-mail domain check is on, as in production' do
+    seller_owner = owner
+    allow(User).to receive(:skip_mx_check?).and_return(false)
+    resolver = instance_double(Resolv::DNS, getresources: [])
+    allow(resolver).to receive(:timeouts=)
+    allow(Resolv::DNS).to receive(:open).and_yield(resolver)
+
+    expect(described_class.create!(owner: seller_owner).created).to eq(spec_count)
+    expect(described_class.demo_accounts.count).to eq(3)
+  end
+
   it 'skips the listings already created when run again' do
     described_class.create!(owner: owner)
 
