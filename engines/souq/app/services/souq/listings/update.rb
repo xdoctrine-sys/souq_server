@@ -69,7 +69,7 @@ module Souq
           consume_rate_limit!
           begin
             @listing.update!(listing_attributes(@input))
-            DistributionWorker.perform_async(@status.id, { 'update' => true, 'skip_notifications' => true })
+            Souq::Federation.refresh!(@status.id)
           rescue
             rollback_rate_limit!
             raise

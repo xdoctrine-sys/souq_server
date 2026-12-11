@@ -11,7 +11,8 @@ module Souq
     # `published_at` does not move, so renewing never pushes a listing back to
     # the top of the search.
     #
-    # Like a state change, the refresh is broadcast as a status edit and takes
+    # Like a state change, the refresh is broadcast as a status edit, to the
+    # peer servers too, and takes
     # one unit of the `statuses` rate-limit quota, rolled back if the write
     # fails.
     class Renew
@@ -39,7 +40,7 @@ module Souq
             @listing.save!
           end
 
-          DistributionWorker.perform_async(@listing.status_id, { 'update' => true, 'skip_notifications' => true })
+          Souq::Federation.refresh!(@listing.status_id)
         rescue
           rate_limiter.rollback!
           raise

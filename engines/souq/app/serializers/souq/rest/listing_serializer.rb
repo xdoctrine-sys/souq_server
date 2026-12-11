@@ -37,7 +37,11 @@ module Souq
         { mode: object.price_mode, amount: amount, minor: object.price_minor, currency: object.currency, period: object.price_period }
       end
 
+      # A remote listing (F2) keeps the location sent by its peer, with the
+      # country, since its codes are not in this server's taxonomy.
       def location
+        return remote_location if object.remote_location
+
         entry = Souq::TaxonomyCache.location_by_id(object.location_id)
         return if entry.nil?
 
@@ -57,6 +61,13 @@ module Souq
       end
 
       private
+
+      def remote_location
+        value = object.remote_location
+        return if value['code'].blank?
+
+        { code: value['code'], name_en: value['name_en'], name_ar: value['name_ar'], country: value['country'] }
+      end
 
       def attribute_list
         values = object.attribute_values

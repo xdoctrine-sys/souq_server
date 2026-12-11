@@ -96,6 +96,7 @@ RSpec.describe 'SOUQ listing expiry', type: :request do
         expect(listing.published_at).to be_within(1.second).of(61.days.ago)
         expect(listing.status.edited_at).to be_nil
         expect(DistributionWorker.jobs.pluck('args')).to eq([[listing.status_id, { 'update' => true, 'skip_notifications' => true }]])
+        expect(ActivityPub::StatusUpdateDistributionWorker.jobs.pluck('args').map(&:first)).to eq([listing.status_id])
       end
 
       get '/api/v1/souq/listings', headers: headers

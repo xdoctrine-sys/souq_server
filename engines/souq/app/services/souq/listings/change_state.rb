@@ -39,7 +39,7 @@ module Souq
           # Enqueued after the commit, never inside the transaction. The status
           # text itself is not edited, so the accounts that shared it must not be
           # notified: `skip_notifications` keeps the feed refresh silent.
-          DistributionWorker.perform_async(@listing.status_id, { 'update' => true, 'skip_notifications' => true })
+          Souq::Federation.refresh!(@listing.status_id)
         rescue
           rollback_rate_limit!
           raise

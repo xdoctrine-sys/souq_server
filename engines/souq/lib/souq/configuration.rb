@@ -4,7 +4,8 @@ module Souq
   class Configuration
     EXPONENTS = { 'QAR' => 2, 'SAR' => 2, 'AED' => 2, 'KWD' => 3, 'BHD' => 3, 'OMR' => 3 }.freeze
 
-    attr_reader :country_code, :default_currency, :allowed_currencies, :social_feed_enabled, :listing_ttl_days
+    attr_reader :country_code, :default_currency, :allowed_currencies, :social_feed_enabled,
+                :federation_enabled, :federation_namespace, :listing_ttl_days
 
     def initialize(environment = ENV)
       @country_code = environment.fetch('SOUQ_COUNTRY_CODE', 'QA')
@@ -20,6 +21,18 @@ module Souq
       raise ArgumentError, 'SOUQ_SOCIAL_FEED_ENABLED must be true or false' unless %w(true false).include?(social_feed)
 
       @social_feed_enabled = social_feed == 'true'
+
+      # Federation between country servers (F1/F2, design section 10). On
+      # unless SOUQ_FEDERATION_ENABLED=false. The JSON-LD namespace of the
+      # `souq:listing` property must be the same on every SUQ server and must
+      # never change (Q7); when it is not set, Souq::Federation derives it from
+      # the local domain.
+      federation = environment.fetch('SOUQ_FEDERATION_ENABLED', 'true')
+      raise ArgumentError, 'SOUQ_FEDERATION_ENABLED must be true or false' unless %w(true false).include?(federation)
+
+      @federation_enabled = federation == 'true'
+      @federation_namespace = environment['SOUQ_FEDERATION_NAMESPACE'].presence&.freeze
+      raise ArgumentError, 'SOUQ_FEDERATION_NAMESPACE must be an https URL ending with # or /' if @federation_namespace && !%r{\Ahttps://[^\s#/]+/[^\s#]*[#/]\z}.match?(@federation_namespace)
 
       # How long a listing stays on sale before it expires (design question
       # Q5: 60 days, renewable by the seller).
