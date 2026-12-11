@@ -37,7 +37,7 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
     expect(indexes.keys).to match_array(%w(
                                           index_souq_listings_on_status_id index_souq_listings_category_recent index_souq_listings_category_price index_souq_listings_account_recent
                                           index_souq_listings_on_location_id index_souq_listings_on_attribute_values index_souq_listings_recent index_souq_listings_price
-                                          index_souq_listings_on_peer_id
+                                          index_souq_listings_on_peer_id index_souq_listings_hidden
                                         ))
     expect(indexes.fetch('index_souq_listings_on_status_id').columns).to eq(['status_id'])
     expect(indexes.fetch('index_souq_listings_on_status_id').unique).to be(true)
@@ -51,6 +51,9 @@ RSpec.describe 'SOUQ listing database contracts' do # rubocop:disable RSpec/Desc
     expect(account.columns).to eq(%w(account_id published_at))
     expect(account.orders).to eq('published_at' => :desc)
     expect(indexes.fetch('index_souq_listings_on_location_id').columns).to eq(['location_id'])
+    hidden = indexes.fetch('index_souq_listings_hidden')
+    expect(hidden.columns).to eq(['status_id'])
+    expect(hidden.where).to eq('(state = 4)')
   end
 
   it 'has the sort-key indexes of the search (T12)' do
