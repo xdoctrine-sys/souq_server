@@ -360,11 +360,13 @@ RSpec.describe 'SOUQ listing search', type: :request do
       viewer.block_domain!('blocked.example')
       [blocked, muted, blocker].each { |account| listing(account:) }
       remote_status = Fabricate(:status, account: remote, visibility: :public, local: false, uri: 'https://blocked.example/1')
-      Souq::Listing.insert_all!([{ status_id: remote_status.id, account_id: remote.id, category_id: cars.id, category_code: 'cars', local: false, title: 'Remote',
+      # A remote listing comes from a SUQ peer (F2) and is searched with scope=gulf.
+      peer = Souq::Peer.create!(domain: 'blocked.example', country_code: 'KW', currency: 'KWD')
+      Souq::Listing.insert_all!([{ status_id: remote_status.id, account_id: remote.id, category_id: cars.id, category_code: 'cars', local: false, peer_id: peer.id, title: 'Remote',
                                    price_mode: Souq::Listing.price_modes['fixed'], price_minor: 1000, currency: 'QAR', published_at: remote_status.created_at,
                                    created_at: Time.current, updated_at: Time.current }])
 
-      search
+      search(scope: 'gulf')
 
       expect(ids).to eq([kept.status_id])
     end

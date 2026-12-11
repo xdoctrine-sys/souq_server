@@ -106,6 +106,51 @@ module Souq
       end
     end
 
+    # F1 (design section 10.1): the `souqListing` term is declared in the
+    # context of an activity only when one of its Notes carries a listing.
+    # Mastodon reads context extensions from a frozen map, so the SUQ entry is
+    # resolved here and every other key goes through unchanged.
+    module ActivityPubAdapterMethods
+      def serialized_context(named_contexts_map, context_extensions_map)
+        return super unless context_extensions_map.key?(:souq_listing)
+
+        context = super(named_contexts_map, context_extensions_map.except(:souq_listing))
+        context = [context] unless context.is_a?(Array)
+        if context.last.is_a?(Hash)
+          context[-1] = context.last.merge(Souq::Federation.context_extension)
+        else
+          context << Souq::Federation.context_extension
+        end
+        context
+      end
+    end
+
+    module NoteSerializerMethods
+      def serializable_hash(adapter_options = nil, options = {}, adapter_instance = self.class.serialization_adapter_instance)
+        extensions = adapter_options&.fetch(:context_extensions, nil)
+        extensions[:souq_listing] = true if extensions && Souq::Federation.outbound_listing(object)
+        super
+      end
+    end
+
+    # F2: an `Update` of a peer's status may change only its listing (price,
+    # state), which Mastodon sees as an implicit update without saving the
+    # status. The listing is read back from the origin after every update.
+    module ProcessStatusUpdateServiceMethods
+      def call(status, activity_json, object_json, request_id: nil)
+        result = super
+        Souq::Federation.enqueue_fetch(status)
+        result
+      end
+    end
+
+    # A remote listing whose category code is unknown here stays a social post:
+    # no card (design section 10.2).
+    def self.rest_listing?(status)
+      listing = status.souq_listing
+      listing.present? && (listing.local? || listing.category_id.present?)
+    end
+
     def self.apply!
       return if @applied
 
@@ -127,10 +172,27 @@ module Souq
       # ActiveModelSerializers copies a subclass' attributes at definition
       # time, so the attribute must be added to both classes explicitly.
       [::REST::StatusSerializer, ::REST::ShallowStatusSerializer].each do |serializer|
-        serializer.attribute :souq_listing, if: -> { object.souq_listing.present? } do
+        serializer.attribute :souq_listing, if: -> { Souq::StatusExtension.rest_listing?(object) } do
           Souq::REST::ListingSerializer.new(object.souq_listing).as_json
         end
       end
+
+      # F1: the Note of a status with a local listing carries it. The adapter
+      # turns the key into `souqListing`.
+      ::ActivityPub::NoteSerializer.attribute :souq_listing, if: -> { Souq::Federation.outbound_listing(object).present? } do
+        Souq::Federation::ListingPayload.call(Souq::Federation.outbound_listing(object))
+      end
+      ::ActivityPub::NoteSerializer.prepend(NoteSerializerMethods) unless ::ActivityPub::NoteSerializer <= NoteSerializerMethods
+      ::ActivityPub::Adapter.prepend(ActivityPubAdapterMethods) unless ::ActivityPub::Adapter <= ActivityPubAdapterMethods
+
+      # F2: a status from an active peer is read back from its origin once it
+      # is committed, and after each of its updates.
+      ::Status.define_method(:souq_fetch_remote_listing) do
+        Souq::Federation.enqueue_fetch(self)
+      end
+
+      ::Status.after_create_commit :souq_fetch_remote_listing, unless: :local? unless ::Status._commit_callbacks.any? { |callback| callback.filter == :souq_fetch_remote_listing }
+      ::ActivityPub::ProcessStatusUpdateService.prepend(ProcessStatusUpdateServiceMethods) unless ::ActivityPub::ProcessStatusUpdateService <= ProcessStatusUpdateServiceMethods
 
       # Attach the listing inside the transaction PostStatusService opens
       # around `@status.save!`: if the listing is rejected, the status rolls
