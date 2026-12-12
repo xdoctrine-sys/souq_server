@@ -62,6 +62,9 @@ jobs:
 
       - name: Set up Ruby environment
         uses: ./.github/actions/setup-ruby
+        with:
+          # The demo stories spec converts real videos, like production.
+          additional-system-dependencies: ffmpeg
 
       - name: Prepare contract database
         run: bin/rails db:create db:schema:load
