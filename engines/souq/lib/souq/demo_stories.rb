@@ -78,9 +78,9 @@ module Souq
       return 0 unless room.positive?
 
       candidates = Status.where(account_id: account.id, application_id: app.id)
-                         .where(id: Souq::Listing.where(account_id: account.id).select(:status_id))
-                         .where.not(id: account.status_pins.select(:status_id))
-                         .order(id: :desc).limit(room)
+        .where(id: Souq::Listing.where(account_id: account.id).select(:status_id))
+        .where.not(id: account.status_pins.select(:status_id))
+        .order(id: :desc).limit(room)
       candidates.each { |status| StatusPin.create!(account: account, status: status) }
       candidates.size
     end
