@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_170001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_090002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1407,10 +1407,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_170001) do
 
   create_table "souq_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "story_ttl_hours", default: 24, null: false
     t.bigint "taxonomy_version", default: 1, null: false
     t.datetime "updated_at", null: false
     t.check_constraint "id = 1", name: "souq_settings_singleton"
+    t.check_constraint "story_ttl_hours >= 1 AND story_ttl_hours <= 720", name: "souq_settings_story_ttl"
     t.check_constraint "taxonomy_version >= 1", name: "souq_settings_version"
+  end
+
+  create_table "souq_stories", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "status_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status_id"], name: "index_souq_stories_account_recent", order: { status_id: :desc }
+    t.index ["status_id"], name: "index_souq_stories_on_status_id", unique: true
   end
 
   create_table "status_edits", force: :cascade do |t|
@@ -1845,6 +1856,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_170001) do
   add_foreign_key "souq_locations", "souq_locations", column: "parent_id", on_delete: :restrict
   add_foreign_key "souq_market_categories", "souq_categories", column: "category_id", on_delete: :cascade
   add_foreign_key "souq_market_categories", "souq_markets", column: "market_id", on_delete: :cascade
+  add_foreign_key "souq_stories", "accounts", on_delete: :cascade
+  add_foreign_key "souq_stories", "statuses", on_delete: :cascade
   add_foreign_key "status_edits", "accounts", on_delete: :nullify
   add_foreign_key "status_edits", "statuses", on_delete: :cascade
   add_foreign_key "status_pins", "accounts", name: "fk_d4cb435b62", on_delete: :cascade

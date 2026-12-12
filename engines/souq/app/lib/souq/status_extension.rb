@@ -8,6 +8,10 @@ module Souq
   # and stays idempotent so that code reloading in development (which re-runs
   # `to_prepare`) never adds the same attribute or prepend twice.
   module StatusExtension
+    # Each account pins up to 6 statuses, shown next to its stories
+    # (ben, 2026-12-12). Mastodon allows 5.
+    PIN_LIMIT = 6
+
     # Status ids whose SOUQ listing sits in the moderation state `hidden`
     # (design section 3.6 and 5.3). Those statuses must leave every *public*
     # read surface, the same way a status the reader may not see does: the
@@ -155,13 +159,14 @@ module Souq
       return if @applied
 
       ::Status.has_one :souq_listing, class_name: 'Souq::Listing', inverse_of: :status
+      ::Status.has_one :souq_story, class_name: 'Souq::Story', inverse_of: :status
 
       # Mirror the declaration in app/models/status.rb and add the SOUQ
       # association, so timelines preload it instead of querying once per
       # status.
       ::Status.cache_associated(
-        *::Status::CACHEABLE_ASSOCIATIONS, :souq_listing,
-        reblog: [*::Status::CACHEABLE_ASSOCIATIONS, :souq_listing],
+        *::Status::CACHEABLE_ASSOCIATIONS, :souq_listing, :souq_story,
+        reblog: [*::Status::CACHEABLE_ASSOCIATIONS, :souq_listing, :souq_story],
         thread: :account
       )
 
@@ -174,6 +179,12 @@ module Souq
       [::REST::StatusSerializer, ::REST::ShallowStatusSerializer].each do |serializer|
         serializer.attribute :souq_listing, if: -> { Souq::StatusExtension.rest_listing?(object) } do
           Souq::REST::ListingSerializer.new(object.souq_listing).as_json
+        end
+
+        # The client opens a story in the Stories screen; `expires_at` is when
+        # it leaves the Stories feed (it stays on the profile).
+        serializer.attribute :souq_story, if: -> { object.souq_story.present? } do
+          { expires_at: object.souq_story.expires_at.iso8601 }
         end
       end
 
@@ -208,6 +219,14 @@ module Souq
 
       ::Status.after_create :souq_attach_listing, if: -> { local? && Souq::Current.listing_draft.present? } unless ::Status._create_callbacks.any? { |callback| callback.filter == :souq_attach_listing }
 
+      # Same for a story: Souq::Stories::Create sets the draft, the row joins
+      # the status transaction.
+      ::Status.define_method(:souq_attach_story) do
+        Souq::Stories::Create.attach!(self)
+      end
+
+      ::Status.after_create :souq_attach_story, if: -> { local? && Souq::Current.story_draft.present? } unless ::Status._create_callbacks.any? { |callback| callback.filter == :souq_attach_story }
+
       # Apply the SOUQ listing edit inside the transaction UpdateStatusService
       # opens around `@status.save!`, exactly like the creation callback above.
       # The `after_update` hook fires while the status row is still uncommitted,
@@ -236,6 +255,14 @@ module Souq
       ::Feed.prepend(FeedMethods) unless ::Feed <= FeedMethods
       ::FanOutOnWriteService.prepend(FanOutOnWriteMethods) unless ::FanOutOnWriteService <= FanOutOnWriteMethods
       ::FeedInsertWorker.prepend(FeedInsertWorkerMethods) unless ::FeedInsertWorker <= FeedInsertWorkerMethods
+
+      # StatusPinValidator and the instance serializer (`max_pinned_statuses`)
+      # read the constant at call time. The validator is reloaded in
+      # development, hence the comparison instead of a flag.
+      unless ::StatusPinValidator::PIN_LIMIT == PIN_LIMIT
+        ::StatusPinValidator.send(:remove_const, :PIN_LIMIT)
+        ::StatusPinValidator.const_set(:PIN_LIMIT, PIN_LIMIT)
+      end
 
       @applied = true
     end
