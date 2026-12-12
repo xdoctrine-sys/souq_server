@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../souq/demo_listings'
+require_relative '../souq/demo_stories'
 
 namespace :souq do
   namespace :demo do
@@ -17,6 +18,15 @@ namespace :souq do
       abort "[souq:demo:create] #{e.message}"
     ensure
       Souq::Current.taxonomy_snapshot = nil
+    end
+
+    desc 'Post the SUQ demo stories and pin demo listings next to them. Usage: rake souq:demo:stories [DRY_RUN=1]'
+    task stories: :environment do
+      dry_run = ENV['DRY_RUN'] == '1'
+      result = Souq::DemoStories.create!(dry_run: dry_run, log: ->(line) { puts "[souq:demo:stories] #{line}" })
+      puts "[souq:demo:stories] #{dry_run ? 'would create' : 'created'} #{result.created}, skipped #{result.skipped}, pinned #{result.pinned}"
+    rescue ArgumentError => e
+      abort "[souq:demo:stories] #{e.message}"
     end
 
     desc 'Delete every SUQ demo seller and demo listing. Usage: rake souq:demo:purge [DRY_RUN=1]'

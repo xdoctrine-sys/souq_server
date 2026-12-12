@@ -1,0 +1,32 @@
+# Demo stories for SUQ (rake souq:demo:stories).
+#
+# Posted by the demo sellers of listings.yml through the "SUQ demo data"
+# OAuth application, so souq:demo:purge removes them with the rest.
+# video: file name under db/demo/videos (vertical, 8 s, marked "SUQ DEMO").
+# Each seller also pins up to 6 of its demo listings, shown next to its stories.
+
+stories:
+  - seller: showroom
+    language: en
+    video: story_showroom_suv.mp4
+    text: New arrival at our Al Sadd showroom — Land Cruiser VXR, ready for a test drive this weekend.
+  - seller: showroom
+    language: ar
+    video: story_showroom_interior.mp4
+    text: جولة سريعة داخل السيارة — جلد كامل وشاشة كبيرة. زورونا في السد.
+  - seller: agency
+    language: en
+    video: story_agency_villa.mp4
+    text: Villa with private pool in Al Waab, open house on Saturday from 4 pm.
+  - seller: agency
+    language: ar
+    video: story_agency_view.mp4
+    text: إطلالة بحرية من شقة في اللؤلؤة — متاحة للإيجار الشهري.
+  - seller: private
+    language: ar
+    video: story_private_camel.mp4
+    text: ناقة أصيلة للبيع، التواصل بالرسائل الخاصة.
+  - seller: private
+    language: ar
+    video: story_private_desert.mp4
+    text: رحلة البر هذا الأسبوع — الخيمة والمعدات ما زالت معروضة للبيع.
