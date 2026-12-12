@@ -5,7 +5,7 @@
 # admin API (T7) with the session and the CSRF token. Access is the same as the
 # API: Mastodon's `manage_taxonomies` permission.
 class Souq::Admin::PagesController < Admin::BaseController
-  PAGES = %w(categories attributes markets).freeze
+  PAGES = %w(categories attributes markets settings).freeze
 
   # Pundit finds the policy through `policy_class`.
   module Target
@@ -36,6 +36,10 @@ class Souq::Admin::PagesController < Admin::BaseController
 
   def markets
     render_page('markets')
+  end
+
+  def settings
+    render_page('settings')
   end
 
   private

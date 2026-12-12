@@ -1194,6 +1194,57 @@
     load();
   }
 
+  // ---------------------------------------------------------------- settings
+
+  function settingsPage() {
+    var panel = el('section', { class: 'souq-panel' });
+    root.appendChild(panel);
+
+    function edit(settings) {
+      clear(panel);
+      var form = el(
+        'form',
+        {
+          class: 'souq-form',
+          onsubmit: function (e) {
+            e.preventDefault();
+          },
+        },
+        [
+          field('story_ttl_hours', settings.story_ttl_hours, {
+            type: 'number',
+          }),
+          el('p', { class: 'souq-hint', text: t('story_ttl_hint') }),
+        ],
+      );
+      form.appendChild(
+        buttons([
+          button(t('save'), function () {
+            api(
+              'PATCH',
+              '/settings',
+              read(form, ['story_ttl_hours'], ['story_ttl_hours']),
+            )
+              .then(function (body) {
+                say(t('saved'), 'success');
+                edit(body.settings);
+                return null;
+              })
+              .catch(ignore);
+          }),
+        ]),
+      );
+      panel.appendChild(form);
+    }
+
+    api('GET', '/settings')
+      .then(function (body) {
+        edit(body.settings);
+        return null;
+      })
+      .catch(ignore);
+  }
+
   // -------------------------------------------------------------------- boot
 
   clear(root);
@@ -1201,4 +1252,5 @@
   if (page === 'categories') categoriesPage();
   else if (page === 'attributes') attributesPage();
   else if (page === 'markets') marketsPage();
+  else if (page === 'settings') settingsPage();
 })();

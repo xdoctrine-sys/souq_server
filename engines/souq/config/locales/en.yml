@@ -6,6 +6,7 @@ en:
         categories: SUQ categories
         attributes: SUQ attributes
         markets: SUQ markets
+        settings: SUQ settings
       js:
         loading: Loading…
         reload: Reload
@@ -22,6 +23,8 @@ en:
         conflict: Someone changed this data in the meantime. The latest version is now shown; please check it and try again.
         error: 'The change was refused:'
         network_error: The server could not be reached. Nothing was changed.
+        story_ttl_hours: Stories duration (hours)
+        story_ttl_hint: How long a story stays in the Stories screen, between 1 and 720 hours. It always stays on its author's profile. A change applies at once, to past stories too.
         drag_hint: Drag a category by its handle to move it. Moving a category also renumbers its siblings.
         inactive: inactive
         not_listable: not listable

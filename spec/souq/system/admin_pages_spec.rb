@@ -11,7 +11,7 @@ RSpec.describe 'SOUQ admin pages', :js, type: :request do
   it 'renders every page for an admin, with the strings of the locale' do
     sign_in Fabricate(:admin_user)
 
-    %w(categories attributes markets).each do |page|
+    %w(categories attributes markets settings).each do |page|
       get "/admin/souq/#{page}"
 
       expect(response).to have_http_status(200)

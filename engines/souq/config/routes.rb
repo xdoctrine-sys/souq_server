@@ -21,11 +21,16 @@ Souq::Engine.routes.draw do
   post '/api/v1/souq/listings/:id/renew', to: 'api/v1/listings#renew'
   get '/api/v1/souq/accounts/:account_id/listings', to: 'api/v1/account_listings#index'
 
+  # Stories (ben, 2026-12-12).
+  get '/api/v1/souq/stories', to: 'api/v1/stories#index'
+  post '/api/v1/souq/stories', to: 'api/v1/stories#create'
+
   # Admin pages (design section 6.5), inside Mastodon's admin layout.
   get '/admin/souq', to: redirect('/admin/souq/categories')
   get '/admin/souq/categories', to: 'admin/pages#categories', as: :souq_admin_categories
   get '/admin/souq/attributes', to: 'admin/pages#attributes', as: :souq_admin_attributes
   get '/admin/souq/markets', to: 'admin/pages#markets', as: :souq_admin_markets
+  get '/admin/souq/settings', to: 'admin/pages#settings', as: :souq_admin_settings
   get '/admin/souq/assets/sortable.min.js', to: 'admin/assets#sortable', format: false
   get '/admin/souq/assets/admin.js', to: 'admin/assets#script', format: false
   get '/admin/souq/assets/admin.css', to: 'admin/assets#stylesheet', format: false
@@ -56,5 +61,8 @@ Souq::Engine.routes.draw do
     post 'taxonomy/import', to: 'taxonomy#import'
 
     patch 'listings/:id', to: 'listings#update'
+
+    get 'settings', to: 'settings#show'
+    patch 'settings', to: 'settings#update'
   end
 end
