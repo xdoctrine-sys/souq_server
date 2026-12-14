@@ -1,0 +1,151 @@
+{
+  "realm": "suq",
+  "enabled": true,
+  "displayName": "SUQ",
+  "displayNameHtml": "<div class=\"suq-brand\"><span class=\"suq-brand-mark\"></span><span class=\"suq-brand-name\">SUQ</span></div>",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "editUsernameAllowed": false,
+  "rememberMe": true,
+  "verifyEmail": "${SUQ_VERIFY_EMAIL:true}",
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "passwordPolicy": "length(8) and maxLength(128) and notUsername(undefined) and notEmail(undefined)",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en", "fr"],
+  "defaultLocale": "ar",
+  "loginTheme": "suq",
+  "accountTheme": "keycloak.v3",
+  "emailTheme": "keycloak",
+  "smtpServer": {
+    "host": "${SUQ_SMTP_HOST}",
+    "port": "${SUQ_SMTP_PORT:587}",
+    "from": "${SUQ_SMTP_FROM}",
+    "fromDisplayName": "SUQ",
+    "auth": "true",
+    "user": "${SUQ_SMTP_USER:}",
+    "password": "${SUQ_SMTP_PASSWORD:}",
+    "starttls": "true",
+    "ssl": "false"
+  },
+  "clients": [
+    {
+      "clientId": "suq-qa",
+      "name": "SUQ Qatar",
+      "description": "Mastodon backend (souq_server) for the Qatar region",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SUQ_QA_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "${SUQ_QA_BACKEND_URL}",
+      "baseUrl": "${SUQ_QA_FRONTEND_URL:https://suq.onl}",
+      "redirectUris": [
+        "${SUQ_QA_BACKEND_URL}/auth/auth/openid_connect/callback"
+      ],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${SUQ_QA_FRONTEND_URL:https://suq.onl}##${SUQ_QA_BACKEND_URL}/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": ["phone", "offline_access"]
+    }
+  ],
+  "registrationFlow": "suq registration",
+  "authenticatorConfig": [
+    {
+      "alias": "suq-password-on-register",
+      "config": {
+        "always_set_password_on_register_form": "true"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "suq registration",
+      "description": "SUQ sign-up: username, email, mobile number and password on one form",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "registration-page-form",
+          "authenticatorFlow": true,
+          "flowAlias": "suq registration form",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "suq registration form",
+      "description": "SUQ registration form",
+      "providerId": "form-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "registration-user-creation",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "registration-password-action",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 50,
+          "authenticatorConfig": "suq-password-on-register",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "registration-recaptcha-action",
+          "authenticatorFlow": false,
+          "requirement": "DISABLED",
+          "priority": 60,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "registration-terms-and-conditions",
+          "authenticatorFlow": false,
+          "requirement": "DISABLED",
+          "priority": 70,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 30}, \"pattern\": {\"pattern\": \"^[A-Za-z0-9_]+$\", \"error-message\": \"suqUsernameInvalid\"}, \"up-username-not-idn-homograph\": {}, \"username-prohibited-characters\": {}}, \"annotations\": {\"inputHelperTextBefore\": \"${suqUsernameHelp}\"}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"phoneNumber\", \"displayName\": \"${suqPhoneNumber}\", \"validations\": {\"pattern\": {\"pattern\": \"^\\\\+[1-9][0-9]{7,14}$\", \"error-message\": \"suqPhoneNumberInvalid\"}}, \"annotations\": {\"inputType\": \"html5-tel\", \"inputTypePlaceholder\": \"+97455551234\", \"inputHelperTextBefore\": \"${suqPhoneNumberHelp}\"}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
+}
