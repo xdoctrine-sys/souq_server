@@ -19,6 +19,19 @@ module Souq
       app.config.paths['db/migrate'].concat(config.paths['db/migrate'].expanded) unless app.root == root
     end
 
+    # The SUQ sign-in and sign-up forms, per IP address, like Mastodon's own
+    # /auth throttles in config/initializers/rack_attack.rb.
+    initializer 'souq.auth_throttles' do
+      config.after_initialize do
+        Rack::Attack.throttle('throttle_souq_sign_in/ip', limit: 25, period: 5.minutes) do |req|
+          req.throttleable_remote_ip if req.post? && req.path == '/api/v1/souq/auth/sign_in'
+        end
+        Rack::Attack.throttle('throttle_souq_sign_up/ip', limit: 5, period: 30.minutes) do |req|
+          req.throttleable_remote_ip if req.post? && req.path == '/api/v1/souq/auth/sign_up'
+        end
+      end
+    end
+
     initializer 'souq.mount_routes' do |app|
       app.routes.prepend do
         mount Souq::Engine => '/'
