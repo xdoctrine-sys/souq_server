@@ -1,25 +1,42 @@
 /* stylelint-disable custom-property-pattern -- PatternFly 5 variable names come from Keycloak */
 
-/* SUQ brand on top of keycloak.v2 (Rivage orange #ff4500). */
+/* SUQ look: same colours as the SUQ dark theme and the sidebar sign-up card. */
 :root {
+  --suq-bg: #0f1112;
+  --suq-card: #141617;
+  --suq-border: #262829;
+  --suq-text: #d7dadc;
+  --suq-text-secondary: #8a8f92;
+  --suq-pill: #fff;
+  --suq-pill-text: #1a1a1b;
   --suq-orange: #ff4500;
-  --suq-orange-active: #e12500;
-  --suq-ink: #0f1a1c;
-  --keycloak-card-top-color: var(--suq-orange);
+  --suq-font:
+    -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue',
+    arial, 'Noto Sans', sans-serif;
+  --keycloak-card-top-color: transparent;
+  --pf-v5-global--FontFamily--text: var(--suq-font);
+  --pf-v5-global--FontFamily--heading: var(--suq-font);
+  --pf-v5-global--BackgroundColor--100: var(--suq-card);
+  --pf-v5-global--BackgroundColor--200: var(--suq-bg);
+  --pf-v5-global--Color--100: var(--suq-text);
+  --pf-v5-global--Color--200: var(--suq-text-secondary);
+  --pf-v5-global--BorderColor--100: var(--suq-border);
   --pf-v5-global--primary-color--100: var(--suq-orange);
-  --pf-v5-global--primary-color--200: var(--suq-orange-active);
-  --pf-v5-global--link--Color: var(--suq-orange);
-  --pf-v5-global--link--Color--hover: var(--suq-orange-active);
+  --pf-v5-global--link--Color: var(--suq-text);
+  --pf-v5-global--link--Color--hover: #fff;
   --pf-v5-global--active-color--100: var(--suq-orange);
 }
 
+html.login-pf,
 .login-pf body {
-  background: #f6f7f8;
+  min-height: 100%;
+  background: var(--suq-bg);
+  color: var(--suq-text);
+  font-family: var(--suq-font);
 }
 
-.pf-v5-theme-dark.login-pf body,
-:where(.pf-v5-theme-dark) .login-pf body {
-  background: #0b1416;
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 26rem);
 }
 
 /* Header: wave logo + "SUQ" word mark. */
@@ -27,60 +44,152 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .suq-brand-mark {
   display: inline-block;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
   background: url('../img/suq-logo.svg') no-repeat center / contain;
 }
 
 .suq-brand-name {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--suq-ink);
-}
-
-.pf-v5-theme-dark .suq-brand-name {
   color: #fff;
 }
 
+/* The card. */
 .pf-v5-c-login__main {
+  border: 1px solid var(--suq-border);
   border-radius: 16px;
+  background: var(--suq-card);
+  box-shadow: none;
   overflow: hidden;
 }
 
-/* Pill buttons, like the SUQ sign-up card. */
+.pf-v5-c-login__main-header {
+  border-top: 0;
+}
+
+.pf-v5-c-login__main-header h1,
+#kc-page-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--suq-text);
+}
+
+.pf-v5-c-form__label-text,
+.pf-v5-c-form__label,
+.pf-v5-c-check__label {
+  color: var(--suq-text);
+  font-size: 13px;
+}
+
+.pf-v5-c-helper-text,
+.pf-v5-c-form__helper-text,
+#kc-content-wrapper .subtitle {
+  color: var(--suq-text-secondary);
+  font-size: 12px;
+}
+
+/* Fields. */
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--suq-bg);
+  --pf-v5-c-form-control--before--BorderColor: var(--suq-border);
+  --pf-v5-c-form-control--after--BorderColor: transparent;
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: transparent;
+
+  border-radius: 12px;
+  color: var(--suq-text);
+}
+
+.pf-v5-c-form-control:focus-within {
+  --pf-v5-c-form-control--before--BorderColor: var(--suq-text-secondary);
+}
+
+.pf-v5-c-form-control input,
+.pf-v5-c-form-control select {
+  color: var(--suq-text);
+}
+
+.pf-v5-c-form-control input::placeholder {
+  color: var(--suq-text-secondary);
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  border-radius: 0 12px 12px 0;
+  background: var(--suq-bg);
+  color: var(--suq-text-secondary);
+}
+
+[dir='rtl'] .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  border-radius: 12px 0 0 12px;
+}
+
+/* White pill buttons, like the SUQ sign-up card. */
 .pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--suq-pill);
+  --pf-v5-c-button--m-primary--Color: var(--suq-pill-text);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--suq-pill);
+  --pf-v5-c-button--m-primary--hover--Color: var(--suq-pill-text);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--suq-pill);
+  --pf-v5-c-button--m-primary--focus--Color: var(--suq-pill-text);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--suq-pill);
+  --pf-v5-c-button--m-primary--active--Color: var(--suq-pill-text);
+
+  min-height: 44px;
   border-radius: 9999px;
-  background-color: var(--suq-orange);
   font-weight: 600;
 }
 
-.pf-v5-c-button.pf-m-primary:hover,
-.pf-v5-c-button.pf-m-primary:focus {
-  background-color: var(--suq-orange-active);
+.pf-v5-c-button.pf-m-primary:hover {
+  filter: brightness(0.95);
 }
 
-.pf-v5-c-form-control {
-  border-radius: 8px;
+/* Links: discreet, like the fine print of the card. */
+.login-pf a,
+.pf-v5-c-button.pf-m-link {
+  color: var(--suq-text);
+  font-weight: 600;
+}
+
+.pf-v5-c-login__main-footer-band {
+  border-top: 1px solid var(--suq-border);
+  background: transparent;
+  color: var(--suq-text-secondary);
+}
+
+/* "Create an account" link shown as an outlined pill. */
+#kc-registration a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin-inline-start: 6px;
+  padding: 0 16px;
+  border: 1px solid var(--suq-border);
+  border-radius: 9999px;
+}
+
+/* Language picker. */
+#kc-locale select,
+.pf-v5-c-login__main-header .pf-v5-c-form-control {
+  font-size: 13px;
+}
+
+/* Alerts. */
+.pf-v5-c-alert {
+  border-radius: 12px;
 }
 
 /* Phone numbers are always written left to right, even in Arabic. */
 input[name='phoneNumber'] {
   direction: ltr;
   text-align: start;
-}
-
-.pf-v5-c-form-control:focus-within {
-  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--suq-orange);
-  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--suq-orange);
-}
-
-.pf-v5-c-form-control:focus-within input:focus-visible {
-  outline-color: var(--suq-orange);
 }

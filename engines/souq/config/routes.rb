@@ -21,6 +21,11 @@ Souq::Engine.routes.draw do
   post '/api/v1/souq/listings/:id/renew', to: 'api/v1/listings#renew'
   get '/api/v1/souq/accounts/:account_id/listings', to: 'api/v1/account_listings#index'
 
+  # SUQ sign-in and sign-up forms (ben, 2026-12-14).
+  get '/api/v1/souq/auth', to: 'api/v1/auth#show'
+  post '/api/v1/souq/auth/sign_in', to: 'api/v1/auth#sign_in'
+  post '/api/v1/souq/auth/sign_up', to: 'api/v1/auth#sign_up'
+
   # Stories (ben, 2026-12-12).
   get '/api/v1/souq/stories', to: 'api/v1/stories#index'
   post '/api/v1/souq/stories', to: 'api/v1/stories#create'

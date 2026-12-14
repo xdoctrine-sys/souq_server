@@ -5,7 +5,9 @@ et, plus tard, à Matrix Synapse. Un seul compte SUQ sert partout.
 
 - Connexion : nom d'utilisateur **ou** e-mail + mot de passe.
 - Inscription : nom d'utilisateur, mot de passe, e-mail et numéro de mobile (format international, ex. `+97455551234`).
-- Thème de connexion `suq` (logo vague, orange Rivage `#ff4500`), en arabe, anglais et français.
+- Les personnes ne voient jamais Keycloak : elles utilisent les formulaires de l'app SUQ. Les rares pages Keycloak
+  restantes (mot de passe oublié, vérification d'e-mail) ont le thème `suq` : sombre, boutons blancs, sans marque Keycloak,
+  en arabe, anglais et français.
 
 ## Contenu du dossier
 
@@ -21,11 +23,11 @@ et, plus tard, à Matrix Synapse. Un seul compte SUQ sert partout.
 - Nom d'utilisateur : 3 à 30 caractères, lettres latines, chiffres et `_` (mêmes règles que Mastodon),
   enregistré en minuscules, non modifiable ensuite.
 - E-mail obligatoire et unique, vérifié par e-mail (`SUQ_VERIFY_EMAIL=false` pour désactiver).
-- Mobile obligatoire, attribut `phoneNumber`, renvoyé dans le claim OIDC `phone_number` (scope `phone`).
+- Mobile obligatoire dans le formulaire SUQ (facultatif dans Keycloak pour les comptes repris), attribut `phoneNumber`, renvoyé dans le claim OIDC `phone_number` (scope `phone`).
   Le numéro n'est pas encore vérifié par SMS : il faudra une extension Keycloak et un fournisseur SMS.
 - Mot de passe : 8 caractères minimum, différent du nom d'utilisateur et de l'e-mail.
-- Inscription par le flux `suq registration` : le mot de passe est saisi sur le formulaire d'inscription,
-  même quand la vérification d'e-mail est active (sinon Keycloak 26 le demande après la vérification).
+- Inscription sur les pages Keycloak désactivée : elle passe par le formulaire SUQ. Le flux `suq registration`
+  reste prêt (mot de passe saisi sur le formulaire même avec la vérification d'e-mail) si on la rouvre un jour.
 - Protection contre la force brute activée.
 
 ## Déploiement sur Railway
@@ -60,30 +62,38 @@ Les variables `SUQ_*` ne servent qu'au premier import. Ensuite, on change les r�
 la console d'administration (`https://auth.suq.onl/admin`) ; modifier `suq-realm.json` n'a plus d'effet
 sur un realm déjà créé.
 
-## Brancher Mastodon (souq-web et souq-sidekiq)
+## Brancher SUQ (souq-web)
+
+Règle de ben : Keycloak n'est **jamais visible** pour les utilisateurs. Les formulaires de connexion et
+d'inscription sont ceux de l'app SUQ (fenêtre ouverte par « Utiliser une adresse mail » et par tous les
+boutons « Se connecter »). L'app appelle le serveur SUQ, qui parle à Keycloak en coulisse :
+
+| Route                            | Rôle                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/v1/souq/auth`          | `{ enabled, sign_up }` : l'app n'ouvre le formulaire SUQ que si `enabled` |
+| `POST /api/v1/souq/auth/sign_in` | `login` (nom d'utilisateur ou e-mail), `password`                         |
+| `POST /api/v1/souq/auth/sign_up` | `username`, `email`, `password`, `phone_number`, `locale`                 |
+
+Variables sur souq-web (sans elles, rien ne change : l'app garde la connexion Mastodon actuelle) :
 
 ```
-OIDC_ENABLED=true
-OIDC_DISPLAY_NAME=SUQ
-OIDC_ISSUER=https://auth.suq.onl/realms/suq
-OIDC_DISCOVERY=true
-OIDC_SCOPE=openid,profile,email,phone
-OIDC_UID_FIELD=preferred_username
-OIDC_CLIENT_ID=suq-qa
-OIDC_CLIENT_SECRET=<même valeur que SUQ_QA_CLIENT_SECRET>
-OIDC_REDIRECT_URI=https://souq-web-production-e8ba.up.railway.app/auth/auth/openid_connect/callback
-OIDC_USE_PKCE=true
+SOUQ_KEYCLOAK_URL=https://<adresse du service keycloak>
+SOUQ_KEYCLOAK_REALM=suq
+SOUQ_KEYCLOAK_CLIENT_ID=suq-qa
+SOUQ_KEYCLOAK_CLIENT_SECRET=<même valeur que SUQ_QA_CLIENT_SECRET>
 ```
 
-Le client `suq-qa` impose PKCE (S256), d'où `OIDC_USE_PKCE=true`.
+Le client `suq-qa` doit avoir : « Direct access grants » activé, un compte de service avec les rôles
+`realm-management` `manage-users`, `view-users`, `query-users`, et le scope optionnel `kc-admin-api`
+(depuis Keycloak 26.8, l'API d'administration exige son audience). L'inscription sur les pages Keycloak
+est désactivée (`registrationAllowed: false`) : les comptes ne se créent que par le formulaire SUQ.
 
-Avec ces seules variables, la page de connexion Mastodon garde le formulaire actuel et ajoute un bouton
-« SUQ ». Pour que Keycloak devienne la seule connexion, ajouter ensuite `OMNIAUTH_ONLY=true`
-(et, pour relier les comptes existants par e-mail vérifié, `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH=true`).
-Ces deux réglages changent la connexion des comptes existants : à décider avant de les activer.
+Les comptes Mastodon créés avant Keycloak sont repris à leur première connexion : le serveur SUQ vérifie
+leur mot de passe actuel, crée leur identité dans Keycloak (même nom d'utilisateur, e-mail et mot de passe),
+puis efface l'ancien mot de passe Mastodon. Une identité Keycloak n'est jamais reliée à un compte existant
+par son e-mail seul.
 
-Le front SUQ (Elk) n'a rien à changer : il passe déjà par `/oauth/authorize` de Mastodon,
-qui renvoie vers Keycloak.
+Le jeton remis à l'app appartient à l'application OAuth « SUQ » (uid `souq-web`), créée automatiquement.
 
 ## Autres serveurs régionaux
 
