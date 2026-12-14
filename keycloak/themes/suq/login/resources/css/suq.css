@@ -1,0 +1,84 @@
+/* SUQ brand on top of keycloak.v2 (Rivage orange #ff4500). */
+:root {
+    --suq-orange: #ff4500;
+    --suq-orange-active: #e12500;
+    --suq-ink: #0f1a1c;
+    --keycloak-card-top-color: var(--suq-orange);
+    --pf-v5-global--primary-color--100: var(--suq-orange);
+    --pf-v5-global--primary-color--200: var(--suq-orange-active);
+    --pf-v5-global--link--Color: var(--suq-orange);
+    --pf-v5-global--link--Color--hover: var(--suq-orange-active);
+    --pf-v5-global--active-color--100: var(--suq-orange);
+}
+
+.login-pf body {
+    background: #f6f7f8;
+}
+
+.pf-v5-theme-dark.login-pf body,
+:where(.pf-v5-theme-dark) .login-pf body {
+    background: #0b1416;
+}
+
+/* Header: wave logo + "SUQ" word mark. */
+.suq-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.suq-brand-mark {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: url('../img/suq-logo.svg') no-repeat center / contain;
+}
+
+.suq-brand-name {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--suq-ink);
+}
+
+.pf-v5-theme-dark .suq-brand-name {
+    color: #fff;
+}
+
+.pf-v5-c-login__main {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Pill buttons, like the SUQ sign-up card. */
+.pf-v5-c-button.pf-m-primary {
+    border-radius: 9999px;
+    background-color: var(--suq-orange);
+    font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:focus {
+    background-color: var(--suq-orange-active);
+}
+
+.pf-v5-c-form-control {
+    border-radius: 8px;
+}
+
+/* Phone numbers are always written left to right, even in Arabic. */
+input[name="phoneNumber"] {
+    direction: ltr;
+    text-align: start;
+}
+
+.pf-v5-c-form-control:focus-within {
+    --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--suq-orange);
+    --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--suq-orange);
+}
+
+.pf-v5-c-form-control:focus-within input:focus-visible {
+    outline-color: var(--suq-orange);
+}
