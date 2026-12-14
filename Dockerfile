@@ -328,6 +328,8 @@ ARG TARGETPLATFORM
 
 # Copy Mastodon sources into layer
 COPY . /opt/mastodon/
+# SUQ: brand images replace Mastodon's defaults at the same paths
+COPY engines/souq/branding/ /opt/mastodon/
 
 # Copy Node.js binaries/libraries into layer
 COPY --from=node /usr/local/bin /usr/local/bin
@@ -367,6 +369,8 @@ ARG TARGETPLATFORM
 
 # Copy Mastodon sources into final layer
 COPY . /opt/mastodon/
+# SUQ: brand images replace Mastodon's defaults at the same paths
+COPY engines/souq/branding/ /opt/mastodon/
 
 # Copy compiled assets to layer
 COPY --from=precompiler /opt/mastodon/public/packs /opt/mastodon/public/packs
