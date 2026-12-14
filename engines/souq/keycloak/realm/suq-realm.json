@@ -17,11 +17,7 @@
   "failureFactor": 10,
   "passwordPolicy": "length(8) and maxLength(128) and notUsername(undefined) and notEmail(undefined)",
   "internationalizationEnabled": true,
-  "supportedLocales": [
-    "ar",
-    "en",
-    "fr"
-  ],
+  "supportedLocales": ["ar", "en", "fr"],
   "defaultLocale": "ar",
   "loginTheme": "suq",
   "accountTheme": "keycloak.v3",
@@ -57,9 +53,7 @@
       "redirectUris": [
         "${SUQ_QA_BACKEND_URL}/auth/auth/openid_connect/callback"
       ],
-      "webOrigins": [
-        "+"
-      ],
+      "webOrigins": ["+"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "${SUQ_QA_FRONTEND_URL:https://suq.onl}##${SUQ_QA_BACKEND_URL}/*"
@@ -72,10 +66,7 @@
         "basic",
         "email"
       ],
-      "optionalClientScopes": [
-        "phone",
-        "offline_access"
-      ]
+      "optionalClientScopes": ["phone", "offline_access"]
     }
   ],
   "registrationFlow": "suq registration",

@@ -9,12 +9,12 @@ et, plus tard, à Matrix Synapse. Un seul compte SUQ sert partout.
 
 ## Contenu du dossier
 
-| Fichier | Rôle |
-| --- | --- |
-| `Dockerfile` | Image Keycloak 26.8.2 avec le thème SUQ, compilée pour PostgreSQL |
-| `railway.json` | Réglages du service Railway (build Docker, healthcheck `/realms/suq`) |
+| Fichier                | Rôle                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `Dockerfile`           | Image Keycloak 26.8.2 avec le thème SUQ, compilée pour PostgreSQL              |
+| `railway.json`         | Réglages du service Railway (build Docker, healthcheck `/realms/suq`)          |
 | `realm/suq-realm.json` | Realm `suq` importé **au premier démarrage seulement** (jamais écrasé ensuite) |
-| `themes/suq/login/` | Thème des pages de connexion et d'inscription |
+| `themes/suq/login/`    | Thème des pages de connexion et d'inscription                                  |
 
 ### Règles du realm `suq`
 
@@ -32,7 +32,7 @@ et, plus tard, à Matrix Synapse. Un seul compte SUQ sert partout.
 
 Le déploiement passe par GitHub : on fusionne sur `main`, Railway reconstruit le service.
 
-1. Créer un service depuis le dépôt `souq_server`, **Root Directory** = `/keycloak`
+1. Créer un service depuis le dépôt `souq_server`, **Root Directory** = `/engines/souq/keycloak`
    (Railway lit `railway.json` dans ce dossier).
 2. Base de données : soit une base `keycloak` dans le PostgreSQL existant, soit un PostgreSQL dédié.
 3. Variables du service :
@@ -99,15 +99,15 @@ Ajouter un client `suq-matrix` dans le realm, puis dans `homeserver.yaml` :
 oidc_providers:
   - idp_id: suq
     idp_name: SUQ
-    issuer: "https://auth.suq.onl/realms/suq"
-    client_id: "suq-matrix"
-    client_secret: "..."
-    scopes: ["openid", "profile", "email"]
+    issuer: 'https://auth.suq.onl/realms/suq'
+    client_id: 'suq-matrix'
+    client_secret: '...'
+    scopes: ['openid', 'profile', 'email']
     user_mapping_provider:
       config:
-        localpart_template: "{{ user.preferred_username }}"
-        display_name_template: "{{ user.preferred_username }}"
-        email_template: "{{ user.email }}"
+        localpart_template: '{{ user.preferred_username }}'
+        display_name_template: '{{ user.preferred_username }}'
+        email_template: '{{ user.email }}'
 ```
 
 (ou Matrix Authentication Service avec Keycloak comme fournisseur amont).
@@ -116,8 +116,8 @@ oidc_providers:
 
 ```bash
 # depuis une distribution Keycloak 26.8.2 décompressée
-cp -r keycloak/themes/suq <kc>/themes/
-mkdir -p <kc>/data/import && cp keycloak/realm/suq-realm.json <kc>/data/import/
+cp -r engines/souq/keycloak/themes/suq <kc>/themes/
+mkdir -p <kc>/data/import && cp engines/souq/keycloak/realm/suq-realm.json <kc>/data/import/
 SUQ_QA_CLIENT_SECRET=dev SUQ_QA_BACKEND_URL=http://localhost:3000 \
 SUQ_SMTP_HOST=localhost SUQ_SMTP_FROM=no-reply@suq.onl SUQ_VERIFY_EMAIL=false \
 KC_BOOTSTRAP_ADMIN_USERNAME=admin KC_BOOTSTRAP_ADMIN_PASSWORD=admin \

@@ -1,5 +1,5 @@
 # SUQ identity server (Keycloak), deployed as its own Railway service.
-# Root directory of the Railway service: /keycloak
+# Root directory of the Railway service: /engines/souq/keycloak
 ARG KEYCLOAK_VERSION=26.8.2
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder

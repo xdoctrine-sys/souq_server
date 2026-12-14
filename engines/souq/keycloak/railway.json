@@ -3,7 +3,7 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "Dockerfile",
-    "watchPatterns": ["/keycloak/**"]
+    "watchPatterns": ["/engines/souq/keycloak/**"]
   },
   "deploy": {
     "healthcheckPath": "/realms/suq",
